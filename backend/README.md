@@ -30,12 +30,15 @@ For a local database, run `npx supabase start` from the repo root.
 
 ### Test accounts
 
-These are created by `npm run seed`. Passwords come from `SEED_ADMIN_PASSWORD` / `SEED_STAFF_PASSWORD`.
+Created by `npm run seed`, with the passwords from `SEED_ADMIN_PASSWORD` / `SEED_STAFF_PASSWORD`.
+These are the defaults in `.env.example`:
 
-| Email | Role |
-|---|---|
-| `admin@example.com` | admin |
-| `staff@example.com` | staff |
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `LocalAdmin#2026` |
+| Staff | `staff@example.com` | `LocalStaff#2026` |
+
+`mona@example.com` and `youssef@example.com` are two more staff accounts with the staff password.
 
 ## Endpoints
 

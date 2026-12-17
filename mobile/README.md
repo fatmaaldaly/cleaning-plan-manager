@@ -37,8 +37,10 @@ These come from the backend's seed script (`npm run seed` in `backend/`):
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Staff | `staff@example.com` | the `SEED_STAFF_PASSWORD` you set in `backend/.env` |
-| Admin | `admin@example.com` | the `SEED_ADMIN_PASSWORD` you set in `backend/.env` |
+| Staff | `staff@example.com` | `LocalStaff#2026` |
+| Admin | `admin@example.com` | `LocalAdmin#2026` |
+
+These are the defaults from `backend/.env.example`; if you changed `SEED_*_PASSWORD`, use yours.
 
 The admin account can also sign in to the app, but rooms are assigned to staff.
 

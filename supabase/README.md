@@ -22,11 +22,11 @@ Requires Docker Desktop to be running.
 ```bash
 # from the repo root
 npx supabase start          # first run downloads the Docker images
-npx supabase status         # prints the API URL, anon key, service role key and DB URL
+npx supabase status -o env  # prints API_URL, ANON_KEY, SERVICE_ROLE_KEY and DB_URL
 ```
 
-Put those values in `backend/.env`:
-`SUPABASE_URL=http://127.0.0.1:55321` and
+Put those values in `backend/.env` (`ANON_KEY` → `SUPABASE_ANON_KEY`, `SERVICE_ROLE_KEY` →
+`SUPABASE_SERVICE_ROLE_KEY`), with `SUPABASE_URL=http://127.0.0.1:55321` and
 `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55322/postgres`. Then:
 
 ```bash
@@ -51,14 +51,15 @@ Fill in `backend/.env` (`DATABASE_URL` is under **Project Settings → Database*
 
 ## Test accounts
 
-Passwords come from `SEED_ADMIN_PASSWORD` / `SEED_STAFF_PASSWORD` in `backend/.env`.
+Passwords come from `SEED_ADMIN_PASSWORD` / `SEED_STAFF_PASSWORD` in `backend/.env`. With the
+defaults from `backend/.env.example`:
 
-| Email | Name | Role |
-|---|---|---|
-| admin@example.com | Layla Hassan | admin |
-| staff@example.com | Omar Farouk | staff |
-| mona@example.com | Mona Adel | staff |
-| youssef@example.com | Youssef Samir | staff |
+| Email | Name | Role | Password |
+|---|---|---|---|
+| admin@example.com | Layla Hassan | admin | `LocalAdmin#2026` |
+| staff@example.com | Omar Farouk | staff | `LocalStaff#2026` |
+| mona@example.com | Mona Adel | staff | `LocalStaff#2026` |
+| youssef@example.com | Youssef Samir | staff | `LocalStaff#2026` |
 
 ## Design notes
 
