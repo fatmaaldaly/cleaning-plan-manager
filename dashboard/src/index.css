@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* Dark mode follows a `.dark` class on <html> (set before first paint in index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Semantic colors are CSS variables that switch with the theme, so components
+ * use one class (bg-surface, text-fg, border-line) and look right in light and dark mode.
+ * The palette matches the mobile app.
+ */
+:root {
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --line: #e2e8f0;
+  --fg: #0f172a;
+  --fg-muted: #64748b;
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-soft: #f0fdfa;
+  --on-brand: #ffffff;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+
+  --done: #15803d;
+  --done-soft: #dcfce7;
+  --due: #b45309;
+  --due-soft: #fef3c7;
+  --overdue: #b91c1c;
+  --overdue-soft: #fee2e2;
+  --upcoming: #475569;
+  --upcoming-soft: #f1f5f9;
+  --info: #6d28d9;
+  --info-soft: #ede9fe;
+
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0b1416;
+  --surface: #121d20;
+  --surface-muted: #18262a;
+  --line: #22322f;
+  --fg: #e7eef0;
+  --fg-muted: #8fa3a9;
+  --brand: #2dd4bf;
+  --brand-hover: #5eead4;
+  --brand-soft: #0f2f2c;
+  --on-brand: #042f2b;
+  --danger: #f87171;
+  --danger-soft: #3a1416;
+
+  --done: #4ade80;
+  --done-soft: #123222;
+  --due: #fbbf24;
+  --due-soft: #3a2c0c;
+  --overdue: #f87171;
+  --overdue-soft: #3a1416;
+  --upcoming: #a9b8bd;
+  --upcoming-soft: #1c2a2e;
+  --info: #c4b5fd;
+  --info-soft: #2a2145;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-done: var(--done);
+  --color-done-soft: var(--done-soft);
+  --color-due: var(--due);
+  --color-due-soft: var(--due-soft);
+  --color-overdue: var(--overdue);
+  --color-overdue-soft: var(--overdue-soft);
+  --color-upcoming: var(--upcoming);
+  --color-upcoming-soft: var(--upcoming-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-fg antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  ::selection {
+    @apply bg-brand-soft;
+  }
+}
+
+/* Native <dialog> backdrop. */
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* Printing QR sheets: only the sheet, on white paper. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

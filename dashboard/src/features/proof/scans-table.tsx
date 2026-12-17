@@ -1,0 +1,172 @@
+import { Camera, Check, ChevronLeft, ChevronRight, CloudUpload, Copy, ScanLine, Zap } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import type { AdminScan, ScanPage } from "@/api/schemas";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/state-views";
+import { env } from "@/config/env";
+import { OFFLINE_SYNC_SECONDS } from "@/features/overview/recent-scans";
+import { checklistLabel, formatDateTime, formatDuration, shortHash } from "@/lib/format";
+
+export function ScansTable({
+  data,
+  onPage,
+  filtered,
+  onClearFilters,
+}: {
+  data: ScanPage;
+  onPage: (page: number) => void;
+  filtered: boolean;
+  onClearFilters: () => void;
+}) {
+  const [photo, setPhoto] = useState<AdminScan | null>(null);
+
+  if (data.items.length === 0) {
+    return (
+      <EmptyState
+        icon={ScanLine}
+        title="No scans in this view"
+        description={filtered ? "Nothing matches these filters. Try a longer period or another room." : "Scans from the mobile app appear here."}
+        action={
+          filtered ? (
+            <Button variant="secondary" onClick={onClearFilters}>
+              Reset filters
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+  }
+
+  const first = (data.page - 1) * data.pageSize + 1;
+  const last = first + data.items.length - 1;
+
+  return (
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-xs font-semibold tracking-wide text-fg-muted uppercase">
+              <th scope="col" className="px-5 py-3">Scanned</th>
+              <th scope="col" className="px-3 py-3">Room</th>
+              <th scope="col" className="px-3 py-3">Staff</th>
+              <th scope="col" className="px-3 py-3">Checklist</th>
+              <th scope="col" className="px-3 py-3">Photo</th>
+              <th scope="col" className="px-3 py-3">Sync</th>
+              <th scope="col" className="px-5 py-3">Audit hash</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {data.items.map((scan) => (
+              <tr key={scan.id} className="align-top">
+                <td className="px-5 py-3 whitespace-nowrap text-fg tabular-nums">{formatDateTime(scan.scannedAt, env.timeZone)}</td>
+                <td className="px-3 py-3">
+                  <div className="font-medium text-fg">{scan.room?.name ?? "Unknown room"}</div>
+                  <div className="text-xs text-fg-muted">Floor {scan.room?.floor ?? "?"}</div>
+                </td>
+                <td className="px-3 py-3 whitespace-nowrap text-fg">{scan.user?.name ?? "Unknown"}</td>
+                <td className="px-3 py-3">
+                  {scan.checklist.length === 0 ? (
+                    <span className="text-fg-muted">–</span>
+                  ) : (
+                    <span title={scan.checklist.map(checklistLabel).join("\n")} className="inline-flex items-center gap-1 text-fg">
+                      <Check className="size-4 text-done" aria-hidden />
+                      {scan.checklist.length} of 5
+                      <span className="sr-only">: {scan.checklist.map(checklistLabel).join(", ")}</span>
+                    </span>
+                  )}
+                </td>
+                <td className="px-3 py-3">
+                  {scan.photoUrl === null ? (
+                    <span className="text-fg-muted">–</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPhoto(scan)}
+                      className="group relative block size-10 overflow-hidden rounded-md border border-line"
+                      aria-label={`View proof photo for ${scan.room?.name ?? "room"}`}
+                    >
+                      <img src={scan.photoUrl} alt="" loading="lazy" className="size-full object-cover" />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                        <Camera className="size-4 text-white" aria-hidden />
+                      </span>
+                    </button>
+                  )}
+                </td>
+                <td className="px-3 py-3">
+                  {scan.syncDelaySeconds > OFFLINE_SYNC_SECONDS ? (
+                    <Badge tone="info" icon={CloudUpload} className="cursor-help">
+                      <span title={`Scanned offline, reached the server ${formatDuration(scan.syncDelaySeconds)} later`}>
+                        Offline +{formatDuration(scan.syncDelaySeconds)}
+                      </span>
+                    </Badge>
+                  ) : (
+                    <Badge tone="done" icon={Zap}>
+                      Live
+                    </Badge>
+                  )}
+                </td>
+                <td className="px-5 py-3">{scan.auditHash === null ? <span className="text-fg-muted">–</span> : <HashCell hash={scan.auditHash} />}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-fg-muted">
+        <span>
+          Showing <span className="font-medium text-fg tabular-nums">{first}–{last}</span> of{" "}
+          <span className="font-medium text-fg tabular-nums">{data.total}</span> scans
+        </span>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="secondary" icon={ChevronLeft} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)}>
+            Previous
+          </Button>
+          <span className="tabular-nums">
+            Page {data.page} of {Math.max(data.totalPages, 1)}
+          </span>
+          <Button size="sm" variant="secondary" disabled={data.page >= data.totalPages} onClick={() => onPage(data.page + 1)}>
+            Next <ChevronRight className="size-4" aria-hidden />
+          </Button>
+        </div>
+      </div>
+
+      {photo === null || photo.photoUrl === null ? null : (
+        <Dialog
+          open
+          onClose={() => setPhoto(null)}
+          title={`Proof photo · ${photo.room?.name ?? "Room"}`}
+          description={`${photo.user?.name ?? "Unknown"} · ${formatDateTime(photo.scannedAt, env.timeZone)}`}
+        >
+          <img src={photo.photoUrl} alt={`Proof photo for ${photo.room?.name ?? "room"}`} className="max-h-[70vh] w-full rounded-lg object-contain" />
+          <p className="text-xs text-fg-muted">This link is signed and expires shortly; reload the page for a fresh one.</p>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+function HashCell({ hash }: { hash: string }) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(hash);
+      toast.success("Audit hash copied");
+    } catch {
+      toast.error("Couldn't copy to the clipboard");
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      title={`${hash}\nClick to copy`}
+      aria-label="Copy audit hash"
+      className="inline-flex items-center gap-1.5 rounded-md bg-surface-muted px-2 py-1 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
+    >
+      {shortHash(hash)}
+      <Copy className="size-3.5" aria-hidden />
+    </button>
+  );
+}
