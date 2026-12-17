@@ -131,7 +131,7 @@ export function ProofTrailPage() {
 
         {filters.tab === "scans" ? (
           scans.isPending ? (
-            <TableSkeleton rows={8} columns={7} />
+            <TableSkeleton rows={8} columns={6} plate />
           ) : scans.isError ? (
             <ErrorState error={scans.error} onRetry={() => void scans.refetch()} />
           ) : (
@@ -145,7 +145,7 @@ export function ProofTrailPage() {
             </div>
           )
         ) : overdue.isPending ? (
-          <TableSkeleton rows={5} columns={3} />
+          <TableSkeleton rows={5} columns={2} plate />
         ) : overdue.isError ? (
           <ErrorState error={overdue.error} onRetry={() => void overdue.refetch()} />
         ) : (

@@ -1,13 +1,13 @@
-import { ChevronRight, DoorOpen, Plus, Printer, Search, X } from "lucide-react";
+import { CalendarX, ChevronRight, DoorOpen, Plus, Printer, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { Room } from "@/api/schemas";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { buttonClasses } from "@/components/ui/styles";
 import { Card } from "@/components/ui/card";
-import { controlClasses } from "@/components/ui/styles";
+import { RoomPlate } from "@/components/ui/room-plate";
+import { buttonClasses, controlClasses, tableHeadClasses } from "@/components/ui/styles";
 import { PageHeader } from "@/components/ui/page-header";
 import { Segmented } from "@/components/ui/segmented";
 import { TableSkeleton } from "@/components/ui/skeleton";
@@ -104,7 +104,7 @@ export function RoomsPage() {
         </div>
 
         {rooms.isPending ? (
-          <TableSkeleton rows={8} columns={5} />
+          <TableSkeleton rows={8} columns={4} plate />
         ) : rooms.isError ? (
           <ErrorState error={rooms.error} onRetry={() => void rooms.refetch()} />
         ) : all.length === 0 ? (
@@ -155,9 +155,8 @@ function RoomsTable({ rooms }: { rooms: Room[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-xs font-semibold tracking-wide text-fg-muted uppercase">
+          <tr className={tableHeadClasses}>
             <th scope="col" className="px-5 py-3">Room</th>
-            <th scope="col" className="px-3 py-3">Floor</th>
             <th scope="col" className="px-3 py-3">Schedules</th>
             <th scope="col" className="px-3 py-3">Assigned staff</th>
             <th scope="col" className="px-3 py-3">Status</th>
@@ -166,7 +165,7 @@ function RoomsTable({ rooms }: { rooms: Room[] }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="list-enter divide-y divide-line">
           {rooms.map((room) => {
             const active = room.schedules.filter((schedule) => schedule.isActive);
             const staff = [...new Map(active.map((schedule) => [schedule.assignee.id, schedule.assignee])).values()];
@@ -177,18 +176,11 @@ function RoomsTable({ rooms }: { rooms: Room[] }) {
                 className="cursor-pointer transition-colors hover:bg-surface-muted/60"
               >
                 <td className="px-5 py-3">
-                  <Link
-                    to={`/rooms/${room.id}`}
-                    onClick={(event) => event.stopPropagation()}
-                    className="font-medium text-fg hover:underline"
-                  >
-                    {room.name}
-                  </Link>
+                  <RoomPlate name={room.name} floor={room.floor} to={`/rooms/${room.id}`} detail={`Floor ${room.floor}`} />
                 </td>
-                <td className="px-3 py-3 text-fg-muted tabular-nums">{room.floor}</td>
                 <td className="px-3 py-3 text-fg-muted">
                   {active.length === 0 ? (
-                    <Badge tone="due">No schedule</Badge>
+                    <Badge tone="neutral" icon={CalendarX}>No schedule</Badge>
                   ) : (
                     `${active.length} active`
                   )}

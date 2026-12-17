@@ -33,14 +33,14 @@ export function KpiCard({
   return (
     <Card className="p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="text-sm font-medium text-fg-muted">{label}</div>
-        <span className={cn("flex size-9 items-center justify-center rounded-lg", ICON_TONES[tone])}>
+        <div className="text-sm text-fg-muted">{label}</div>
+        <span className={cn("flex size-9 items-center justify-center rounded-md", ICON_TONES[tone])}>
           <Icon className="size-[18px]" aria-hidden />
         </span>
       </div>
       <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="text-3xl font-bold tracking-tight text-fg tabular-nums">{value}</span>
-        {suffix === undefined ? null : <span className="text-sm font-medium text-fg-muted">{suffix}</span>}
+        <span className="font-display text-2xl font-bold text-fg tabular-nums">{value}</span>
+        {suffix === undefined ? null : <span className="text-sm text-fg-muted">{suffix}</span>}
       </div>
       {detail === undefined ? null : <div className="mt-1 text-sm text-fg-muted">{detail}</div>}
       {children}
@@ -53,7 +53,7 @@ export function KpiCardSkeleton() {
     <Card className="p-5">
       <div className="flex items-start justify-between">
         <Skeleton className="h-4 w-28" />
-        <Skeleton className="size-9 rounded-lg" />
+        <Skeleton className="size-9 rounded-md" />
       </div>
       <Skeleton className="mt-3 h-8 w-20" />
       <Skeleton className="mt-2 h-4 w-36" />

@@ -2,6 +2,7 @@ import { PartyPopper } from "lucide-react";
 import { Link } from "react-router";
 import type { OverdueReport } from "@/api/schemas";
 import { Avatar } from "@/components/ui/avatar";
+import { FloorPlate } from "@/components/ui/room-plate";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/state-views";
 import { formatDay, frequencyLabel } from "@/lib/format";
@@ -23,20 +24,18 @@ export function OverdueList({ report, roomId, userId }: { report: OverdueReport;
   }
 
   return (
-    <ul className="divide-y divide-line">
+    <ul className="list-enter divide-y divide-line">
       {schedules.map((schedule) => (
         <li key={schedule.scheduleId} className="flex flex-wrap items-start gap-4 px-5 py-4">
           <div className="flex min-w-56 flex-1 items-start gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-overdue-soft text-sm font-bold text-overdue">
-              {schedule.room.floor}
-            </span>
+            <FloorPlate floor={schedule.room.floor} />
             <div className="min-w-0">
-              <Link to={`/rooms/${schedule.room.id}`} className="font-medium text-fg hover:underline">
+              <Link to={`/rooms/${schedule.room.id}`} className="font-display font-bold text-fg hover:underline">
                 {schedule.room.name}
               </Link>
               <div className="mt-0.5 flex items-center gap-1.5 text-sm text-fg-muted">
                 <Avatar name={schedule.assignee.name} className="size-5 text-[10px]" />
-                {schedule.assignee.name} · {frequencyLabel(schedule.frequency, null)} ·{" "}
+                {schedule.assignee.name}, {frequencyLabel(schedule.frequency, null)},{" "}
                 <span className="tabular-nums">
                   {schedule.window.start}–{schedule.window.end}
                 </span>
@@ -47,9 +46,9 @@ export function OverdueList({ report, roomId, userId }: { report: OverdueReport;
             {schedule.occurrences.map((occurrence) => (
               <li
                 key={occurrence.date}
-                className="flex items-center gap-2 rounded-lg border border-line bg-surface-muted/50 px-2.5 py-1.5 text-sm"
+                className="flex items-center gap-2 rounded-md border border-line bg-surface-muted/50 px-2.5 py-1.5 text-sm"
               >
-                <span className="font-medium text-fg tabular-nums">{formatDay(occurrence.date)}</span>
+                <span className="font-bold text-fg tabular-nums">{formatDay(occurrence.date)}</span>
                 <StatusBadge status={occurrence.status} />
               </li>
             ))}

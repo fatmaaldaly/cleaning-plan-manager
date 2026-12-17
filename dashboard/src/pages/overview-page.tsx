@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { RoomPlate } from "@/components/ui/room-plate";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-views";
+import { tableHeadClasses } from "@/components/ui/styles";
 import { env } from "@/config/env";
 import { KpiCard, KpiCardSkeleton, ProgressBar } from "@/features/overview/kpi-card";
 import { RecentScans } from "@/features/overview/recent-scans";
@@ -27,7 +29,7 @@ export function OverviewPage() {
         description={
           today.data === undefined
             ? "Today's cleanings across all rooms"
-            : `Today's cleanings across all rooms · updated ${formatTime(new Date(today.dataUpdatedAt).toISOString(), env.timeZone)}, refreshes every minute`
+            : `Today's cleanings across all rooms. Updated ${formatTime(new Date(today.dataUpdatedAt).toISOString(), env.timeZone)}, refreshes every minute.`
         }
         actions={
           <Button
@@ -79,7 +81,7 @@ function Kpis({ report }: { report: TodayReport | undefined }) {
         value={cleanings.done}
         suffix={`/ ${cleanings.expected}`}
         icon={ClipboardCheck}
-        detail={`${cleanings.due} due now · ${cleanings.upcoming} later · ${report.scansToday} scans`}
+        detail={`${cleanings.due} due now, ${cleanings.upcoming} later today, ${report.scansToday} scans`}
       >
         <ProgressBar value={cleanings.expected === 0 ? 0 : cleanings.done / cleanings.expected} label="Cleanings done today" />
       </KpiCard>
@@ -97,7 +99,7 @@ function Kpis({ report }: { report: TodayReport | undefined }) {
         icon={CalendarX}
         tone="due"
         detail={
-          <Link to="/proof?tab=overdue" className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+          <Link to="/proof?tab=overdue" className="inline-flex items-center gap-1 font-bold text-brand hover:underline">
             View overdue report <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         }
@@ -126,24 +128,20 @@ function OverdueNow({ report }: { report: TodayReport | undefined }) {
         }
       />
       {report === undefined ? (
-        <TableSkeleton rows={3} columns={3} />
+        <TableSkeleton rows={3} columns={2} plate />
       ) : report.overdueNow.length === 0 ? (
         <EmptyState icon={PartyPopper} title="All caught up" description="No room is overdue at the moment." />
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="list-enter divide-y divide-line">
           {report.overdueNow.map((item) => (
             <li key={item.scheduleId} className="flex items-center gap-3 px-5 py-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-overdue-soft text-sm font-bold text-overdue">
-                {item.room.floor}
-              </span>
-              <div className="min-w-0 flex-1">
-                <Link to={`/rooms/${item.room.id}`} className="block truncate text-sm font-medium text-fg hover:underline">
-                  {item.room.name}
-                </Link>
-                <div className="truncate text-xs text-fg-muted">
-                  {item.assignee.name} · window {item.window.start}–{item.window.end}
-                </div>
-              </div>
+              <RoomPlate
+                name={item.room.name}
+                floor={item.room.floor}
+                to={`/rooms/${item.room.id}`}
+                detail={`${item.assignee.name}, window ${item.window.start}–${item.window.end}`}
+                className="flex-1"
+              />
               <Badge tone="overdue" icon={CircleAlert}>
                 Overdue
               </Badge>
@@ -167,7 +165,7 @@ function StaffOnDuty({ report }: { report: TodayReport | undefined }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-xs font-semibold tracking-wide text-fg-muted uppercase">
+              <tr className={tableHeadClasses}>
                 <th scope="col" className="px-5 py-2.5">Staff</th>
                 <th scope="col" className="px-3 py-2.5">Progress</th>
                 <th scope="col" className="px-3 py-2.5 text-right">Due</th>
@@ -181,7 +179,7 @@ function StaffOnDuty({ report }: { report: TodayReport | undefined }) {
                     <div className="flex items-center gap-2.5">
                       <Avatar name={person.name} />
                       <div>
-                        <div className="font-medium text-fg">{person.name}</div>
+                        <div className="font-bold text-fg">{person.name}</div>
                         {person.activeNow ? (
                           <div className="flex items-center gap-1 text-xs text-done">
                             <span className="size-1.5 rounded-full bg-done" aria-hidden /> Window open now

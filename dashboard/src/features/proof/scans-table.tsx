@@ -5,7 +5,9 @@ import type { AdminScan, ScanPage } from "@/api/schemas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { RoomPlate } from "@/components/ui/room-plate";
 import { EmptyState } from "@/components/ui/state-views";
+import { tableHeadClasses } from "@/components/ui/styles";
 import { env } from "@/config/env";
 import { OFFLINE_SYNC_SECONDS } from "@/features/overview/recent-scans";
 import { checklistLabel, formatDateTime, formatDuration, shortHash } from "@/lib/format";
@@ -48,7 +50,7 @@ export function ScansTable({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-line text-left text-xs font-semibold tracking-wide text-fg-muted uppercase">
+            <tr className={tableHeadClasses}>
               <th scope="col" className="px-5 py-3">Scanned</th>
               <th scope="col" className="px-3 py-3">Room</th>
               <th scope="col" className="hidden px-3 py-3 xl:table-cell">Staff</th>
@@ -58,16 +60,21 @@ export function ScansTable({
               <th scope="col" className="px-5 py-3">Audit hash</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="list-enter divide-y divide-line">
             {data.items.map((scan) => (
               <tr key={scan.id} className="align-top">
                 <td className="px-5 py-3 whitespace-nowrap text-fg tabular-nums">{formatDateTime(scan.scannedAt, env.timeZone)}</td>
                 <td className="px-3 py-3 whitespace-nowrap">
-                  <div className="font-medium text-fg">{scan.room?.name ?? "Unknown room"}</div>
-                  <div className="text-xs text-fg-muted">
-                    Floor {scan.room?.floor ?? "?"}
-                    <span className="xl:hidden"> · {scan.user?.name ?? "Unknown"}</span>
-                  </div>
+                  <RoomPlate
+                    name={scan.room?.name ?? "Deleted room"}
+                    floor={scan.room?.floor ?? 0}
+                    detail={
+                      <>
+                        Floor {scan.room?.floor ?? "?"}
+                        <span className="xl:hidden">, {scan.user?.name ?? "unknown staff"}</span>
+                      </>
+                    }
+                  />
                 </td>
                 <td className="hidden px-3 py-3 whitespace-nowrap text-fg xl:table-cell">{scan.user?.name ?? "Unknown"}</td>
                 <td className="px-3 py-3 whitespace-nowrap">
@@ -106,7 +113,7 @@ export function ScansTable({
                       </span>
                     </Badge>
                   ) : (
-                    <Badge tone="done" icon={Zap}>
+                    <Badge tone="neutral" icon={Zap}>
                       Live
                     </Badge>
                   )}
@@ -120,8 +127,8 @@ export function ScansTable({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-fg-muted">
         <span>
-          Showing <span className="font-medium text-fg tabular-nums">{first}–{last}</span> of{" "}
-          <span className="font-medium text-fg tabular-nums">{data.total}</span> scans
+          Showing <span className="font-bold text-fg tabular-nums">{first}–{last}</span> of{" "}
+          <span className="font-bold text-fg tabular-nums">{data.total}</span> scans
         </span>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" icon={ChevronLeft} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)}>
