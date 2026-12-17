@@ -53,7 +53,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-lg text-fg-muted transition-colors",
+        "inline-flex size-9 items-center justify-center rounded-md text-fg-muted transition-colors",
         "hover:bg-surface-muted hover:text-fg disabled:pointer-events-none disabled:opacity-50",
         className,
       )}

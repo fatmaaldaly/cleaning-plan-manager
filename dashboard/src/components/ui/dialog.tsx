@@ -34,7 +34,7 @@ export function Dialog({ open, onClose, title, description, children, footer, on
     <>
       <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
         <div>
-          <h2 className="text-lg font-semibold text-fg">{title}</h2>
+          <h2 className="font-display text-lg font-bold text-fg">{title}</h2>
           {description === undefined ? null : <div className="mt-1 text-sm text-fg-muted">{description}</div>}
         </div>
         <IconButton icon={X} label="Close" onClick={onClose} className="-mr-2" />
@@ -60,7 +60,7 @@ export function Dialog({ open, onClose, title, description, children, footer, on
       }}
       aria-label={title}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] rounded-xl border border-line bg-surface p-0 text-fg shadow-2xl",
+        "m-auto w-[calc(100%-2rem)] rounded-xl border border-line bg-surface p-0 text-fg shadow-overlay",
         size === "sm" ? "max-w-md" : "max-w-lg",
       )}
     >
