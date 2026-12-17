@@ -9,6 +9,7 @@ import { useCurrentUser } from "@/auth/auth-provider";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FloorPlate } from "@/components/ui/floor-plate";
 import { EmptyState } from "@/components/ui/state-views";
 import { Text } from "@/components/ui/text";
 import { lookupRoom } from "@/features/rooms/rooms-cache";
@@ -17,7 +18,7 @@ import { CHECKLIST, type ChecklistKey } from "@/features/scan/checklist";
 import { formatTime } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import { useTheme } from "@/theme/theme-provider";
-import { contentWidth, radius, spacing } from "@/theme/tokens";
+import { contentWidth, fonts, radius, spacing } from "@/theme/tokens";
 
 type Params = { qrToken?: string; roomId?: string; scannedAt?: string };
 
@@ -121,19 +122,26 @@ function ConfirmForm({ qrToken, roomId, scannedAt }: { qrToken: string; roomId: 
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={["bottom"]}>
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={styles.roomCard}>
-          <View style={[styles.roomIcon, { backgroundColor: colors.status.done.bg }]}>
-            <Ionicons name="qr-code" size={26} color={colors.status.done.fg} />
-          </View>
-          <View style={styles.flex}>
-            <Text variant="label" tone="muted">
-              QR CODE SCANNED · {formatTime(scannedAt)}
-            </Text>
+          {room === null ? (
+            <View style={[styles.roomIcon, { backgroundColor: colors.surfaceMuted }]}>
+              <Ionicons name="qr-code" size={26} color={colors.textMuted} />
+            </View>
+          ) : (
+            <FloorPlate floor={room.floor} size="lg" />
+          )}
+          <View style={styles.roomText}>
+            <View style={styles.scannedRow}>
+              <Ionicons name="checkmark-circle" size={16} color={colors.status.done.fg} />
+              <Text variant="captionStrong" style={{ color: colors.status.done.fg }}>
+                Scanned at {formatTime(scannedAt)}
+              </Text>
+            </View>
             <Text variant="title" numberOfLines={2}>
               {room?.name ?? "Room"}
             </Text>
             <Text tone="muted" variant="caption">
               {room === null ? "Room details will be confirmed when the scan syncs" : `Floor ${room.floor}`}
-              {slot === undefined ? "" : ` · Window ${slot.window.start} – ${slot.window.end}`}
+              {slot === undefined ? "" : `, window ${slot.window.start} – ${slot.window.end}`}
             </Text>
           </View>
         </Card>
@@ -156,7 +164,7 @@ function ConfirmForm({ qrToken, roomId, scannedAt }: { qrToken: string; roomId: 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text variant="heading">Checklist</Text>
-            <Pressable onPress={toggleAll} hitSlop={8} accessibilityRole="button">
+            <Pressable onPress={toggleAll} hitSlop={12} accessibilityRole="button">
               <Text variant="caption" tone="primary" style={styles.bold}>
                 {allChecked ? "Clear all" : "Mark all"}
               </Text>
@@ -247,10 +255,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   center: { flex: 1, justifyContent: "center" },
   flex: { flex: 1 },
-  bold: { fontWeight: "600" },
+  bold: { fontFamily: fonts.bodyBold },
   content: { ...contentWidth, padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
   roomCard: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  roomIcon: { width: 56, height: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  roomIcon: { width: 64, height: 64, borderRadius: radius.plate, alignItems: "center", justifyContent: "center" },
+  roomText: { flex: 1, gap: spacing.xxs },
+  scannedRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   section: { gap: spacing.md },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   list: { padding: 0, overflow: "hidden" },
@@ -259,13 +269,13 @@ const styles = StyleSheet.create({
   photoPlaceholder: {
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: spacing.xl,
     gap: spacing.xs,
   },
-  photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.lg },
+  photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.md },
   photoActions: { flexDirection: "row", gap: spacing.md, marginTop: spacing.md },
   footer: { padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth },
   footerInner: { ...contentWidth },

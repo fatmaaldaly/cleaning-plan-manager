@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useLocalSearchParams } from "expo-router";
 import type { ComponentProps } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,7 +13,12 @@ import { formatTime } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import type { PendingScan } from "@/offline/types";
 import { useTheme } from "@/theme/theme-provider";
-import { narrowContentWidth, radius, spacing, type StatusTone } from "@/theme/tokens";
+import {
+  narrowContentWidth,
+  radius,
+  spacing,
+  type StatusTone,
+} from "@/theme/tokens";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -23,7 +29,11 @@ interface Outcome {
   message: string;
 }
 
-function describe(scan: PendingScan | undefined, isOnline: boolean, isSyncing: boolean): Outcome {
+function describe(
+  scan: PendingScan | undefined,
+  isOnline: boolean,
+  isSyncing: boolean,
+): Outcome {
   if (scan === undefined) {
     return {
       tone: "done",
@@ -37,7 +47,8 @@ function describe(scan: PendingScan | undefined, isOnline: boolean, isSyncing: b
       tone: "done",
       icon: "checkmark-circle",
       title: "Cleaning recorded",
-      message: "The server confirmed your scan. It's now part of the room's proof trail.",
+      message:
+        "The server confirmed your scan. It's now part of the room's proof trail.",
     };
   }
   if (scan.state === "rejected") {
@@ -53,7 +64,8 @@ function describe(scan: PendingScan | undefined, isOnline: boolean, isSyncing: b
       tone: "pending",
       icon: "cloud-offline",
       title: "Saved offline",
-      message: "No connection right now. The scan is stored on this phone and syncs automatically when you're back online.",
+      message:
+        "No connection right now. The scan is stored on this phone and syncs automatically when you're back online.",
     };
   }
   return {
@@ -87,13 +99,19 @@ export default function DoneScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
         <View style={styles.hero} accessibilityLiveRegion="polite">
-          <View style={[styles.iconRing, { backgroundColor: tone.bg }]}>
+          <Animated.View
+            entering={ZoomIn.springify().damping(15)}
+            style={[styles.iconRing, { backgroundColor: tone.bg }]}
+          >
             {working ? (
               <ActivityIndicator size="large" color={tone.fg} />
             ) : (
-              <Ionicons name={outcome.icon} size={56} color={tone.fg} />
+              // Keyed on the outcome so the icon pops again when "Saved" turns into "Recorded".
+              <Animated.View key={outcome.icon} entering={ZoomIn.duration(220)}>
+                <Ionicons name={outcome.icon} size={56} color={tone.fg} />
+              </Animated.View>
             )}
-          </View>
+          </Animated.View>
           <Text variant="display" align="center" accessibilityRole="header">
             {outcome.title}
           </Text>
@@ -103,42 +121,74 @@ export default function DoneScreen() {
         </View>
 
         {scan === undefined ? null : (
-          <Card style={styles.summary}>
-            <View style={styles.summaryTop}>
-              <View style={styles.flex}>
-                <Text variant="bodyStrong" numberOfLines={1}>
-                  {scan.roomName ?? "Room"}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  Scanned at {formatTime(scan.scannedAt)}
-                </Text>
-              </View>
-              <StatusBadge status={scan.state === "synced" ? "done" : scan.state === "rejected" ? "overdue" : "pending"} label={scan.state === "synced" ? "Synced" : scan.state === "rejected" ? "Rejected" : undefined} />
-            </View>
-            {scan.checklist.length > 0 ? (
-              <Text variant="caption" tone="muted">
-                {scan.checklist.map(checklistLabel).join(" · ")}
-              </Text>
-            ) : null}
-            {photoNote === null ? null : (
-              <View style={styles.photoRow}>
-                <Ionicons
-                  name={scan.photoState === "failed" ? "image-outline" : "image"}
-                  size={14}
-                  color={scan.photoState === "failed" ? colors.danger : colors.textMuted}
+          <Animated.View entering={FadeInDown.duration(220).delay(120)}>
+            <Card style={styles.summary}>
+              <View style={styles.summaryTop}>
+                <View style={styles.flex}>
+                  <Text variant="plate" numberOfLines={1}>
+                    {scan.roomName ?? "Room"}
+                  </Text>
+                  <Text variant="caption" tone="muted">
+                    Scanned at {formatTime(scan.scannedAt)}
+                  </Text>
+                </View>
+                <StatusBadge
+                  status={
+                    scan.state === "synced"
+                      ? "done"
+                      : scan.state === "rejected"
+                        ? "overdue"
+                        : "pending"
+                  }
+                  label={
+                    scan.state === "synced"
+                      ? "Synced"
+                      : scan.state === "rejected"
+                        ? "Rejected"
+                        : undefined
+                  }
                 />
-                <Text variant="caption" tone={scan.photoState === "failed" ? "danger" : "muted"} style={styles.flex}>
-                  {photoNote}
-                </Text>
               </View>
-            )}
-          </Card>
+              {scan.checklist.length > 0 ? (
+                <Text variant="caption" tone="muted">
+                  {scan.checklist.map(checklistLabel).join(", ")}
+                </Text>
+              ) : null}
+              {photoNote === null ? null : (
+                <View style={styles.photoRow}>
+                  <Ionicons
+                    name={
+                      scan.photoState === "failed" ? "image-outline" : "image"
+                    }
+                    size={14}
+                    color={
+                      scan.photoState === "failed"
+                        ? colors.danger
+                        : colors.textMuted
+                    }
+                  />
+                  <Text
+                    variant="caption"
+                    tone={scan.photoState === "failed" ? "danger" : "muted"}
+                    style={styles.flex}
+                  >
+                    {photoNote}
+                  </Text>
+                </View>
+              )}
+            </Card>
+          </Animated.View>
         )}
       </View>
 
       <View style={styles.actions}>
         {scan?.state === "pending" && isOnline && !isSyncing ? (
-          <Button label="Retry sync" icon="refresh" variant="secondary" onPress={() => void syncNow()} />
+          <Button
+            label="Retry sync"
+            icon="refresh"
+            variant="secondary"
+            onPress={() => void syncNow()}
+          />
         ) : null}
         <Button
           label="Scan another room"
@@ -164,9 +214,22 @@ export default function DoneScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  content: { ...narrowContentWidth, flex: 1, justifyContent: "center", padding: spacing.xl, gap: spacing.xl },
+  content: {
+    ...narrowContentWidth,
+    flex: 1,
+    justifyContent: "center",
+    padding: spacing.xl,
+    gap: spacing.xl,
+  },
   hero: { alignItems: "center", gap: spacing.md },
-  iconRing: { width: 112, height: 112, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
+  iconRing: {
+    width: 112,
+    height: 112,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.sm,
+  },
   message: { maxWidth: 320 },
   summary: { gap: spacing.sm },
   summaryTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
