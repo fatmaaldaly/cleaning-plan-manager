@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import type { ColorValue } from "react-native";
 import { useSync } from "@/offline/sync-provider";
 import { useTheme } from "@/theme/theme-provider";
+import { fonts } from "@/theme/tokens";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -26,7 +27,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarLabelStyle: { fontFamily: fonts.bodyBold, fontSize: 12 },
         tabBarBadgeStyle: { backgroundColor: colors.status.pending.fg, color: colors.surface, fontSize: 10 },
       }}
     >

@@ -112,7 +112,7 @@ export default function ProfileScreen() {
         <Button label="Sign out" icon="log-out-outline" variant="danger" onPress={confirmSignOut} />
 
         <Text variant="caption" tone="muted" align="center">
-          Cleaning Plan · v{Constants.expoConfig?.version ?? "1.0.0"}
+          Cleaning Plan, version {Constants.expoConfig?.version ?? "1.0.0"}
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -123,7 +123,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
       <Text variant="label" tone="muted">
-        {title.toUpperCase()}
+        {title}
       </Text>
       {children}
     </View>

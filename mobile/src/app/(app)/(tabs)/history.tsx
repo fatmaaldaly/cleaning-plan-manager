@@ -87,7 +87,7 @@ export default function HistoryScreen() {
         renderSectionHeader={({ section }) => (
           <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}>
             <Text variant="label" tone="muted">
-              {section.title.toUpperCase()}
+              {section.title}
             </Text>
           </View>
         )}

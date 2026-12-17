@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/theme/theme-provider";
-import { radius, spacing, type StatusTone } from "@/theme/tokens";
+import { fonts, radius, spacing, type StatusTone } from "@/theme/tokens";
 
 export interface ProgressCounts {
   total: number;
@@ -24,8 +24,8 @@ export function ProgressCard({ counts }: { counts: ProgressCounts }) {
     <Card style={styles.card} accessibilityLabel={`${finished} of ${counts.total} cleanings recorded today`}>
       <View style={styles.top}>
         <View style={styles.flex}>
-          <Text variant="label" tone="muted">
-            TODAY&apos;S PROGRESS
+          <Text variant="caption" tone="muted">
+            Today&apos;s progress
           </Text>
           <Text variant="title">
             {finished}
@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
   stats: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.lg, rowGap: spacing.xs },
   stat: { flexDirection: "row", alignItems: "center", gap: spacing.xs + 2 },
   dot: { width: 8, height: 8, borderRadius: radius.pill },
-  statValue: { fontWeight: "700" },
+  statValue: { fontFamily: fonts.display },
 });
