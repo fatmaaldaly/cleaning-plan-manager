@@ -1,4 +1,4 @@
-import { Camera, Check, ChevronLeft, ChevronRight, CloudUpload, Copy, ScanLine, Zap } from "lucide-react";
+import { Camera, Check, ChevronLeft, ChevronRight, CloudUpload, Copy, ImageOff, ScanLine, Zap } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { AdminScan, ScanPage } from "@/api/schemas";
@@ -51,7 +51,7 @@ export function ScansTable({
             <tr className="border-b border-line text-left text-xs font-semibold tracking-wide text-fg-muted uppercase">
               <th scope="col" className="px-5 py-3">Scanned</th>
               <th scope="col" className="px-3 py-3">Room</th>
-              <th scope="col" className="px-3 py-3">Staff</th>
+              <th scope="col" className="hidden px-3 py-3 xl:table-cell">Staff</th>
               <th scope="col" className="px-3 py-3">Checklist</th>
               <th scope="col" className="px-3 py-3">Photo</th>
               <th scope="col" className="px-3 py-3">Sync</th>
@@ -62,12 +62,15 @@ export function ScansTable({
             {data.items.map((scan) => (
               <tr key={scan.id} className="align-top">
                 <td className="px-5 py-3 whitespace-nowrap text-fg tabular-nums">{formatDateTime(scan.scannedAt, env.timeZone)}</td>
-                <td className="px-3 py-3">
+                <td className="px-3 py-3 whitespace-nowrap">
                   <div className="font-medium text-fg">{scan.room?.name ?? "Unknown room"}</div>
-                  <div className="text-xs text-fg-muted">Floor {scan.room?.floor ?? "?"}</div>
+                  <div className="text-xs text-fg-muted">
+                    Floor {scan.room?.floor ?? "?"}
+                    <span className="xl:hidden"> · {scan.user?.name ?? "Unknown"}</span>
+                  </div>
                 </td>
-                <td className="px-3 py-3 whitespace-nowrap text-fg">{scan.user?.name ?? "Unknown"}</td>
-                <td className="px-3 py-3">
+                <td className="hidden px-3 py-3 whitespace-nowrap text-fg xl:table-cell">{scan.user?.name ?? "Unknown"}</td>
+                <td className="px-3 py-3 whitespace-nowrap">
                   {scan.checklist.length === 0 ? (
                     <span className="text-fg-muted">–</span>
                   ) : (
@@ -88,14 +91,14 @@ export function ScansTable({
                       className="group relative block size-10 overflow-hidden rounded-md border border-line"
                       aria-label={`View proof photo for ${scan.room?.name ?? "room"}`}
                     >
-                      <img src={scan.photoUrl} alt="" loading="lazy" className="size-full object-cover" />
+                      <PhotoThumb src={scan.photoUrl} />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                         <Camera className="size-4 text-white" aria-hidden />
                       </span>
                     </button>
                   )}
                 </td>
-                <td className="px-3 py-3">
+                <td className="px-3 py-3 whitespace-nowrap">
                   {scan.syncDelaySeconds > OFFLINE_SYNC_SECONDS ? (
                     <Badge tone="info" icon={CloudUpload} className="cursor-help">
                       <span title={`Scanned offline, reached the server ${formatDuration(scan.syncDelaySeconds)} later`}>
@@ -140,7 +143,7 @@ export function ScansTable({
           title={`Proof photo · ${photo.room?.name ?? "Room"}`}
           description={`${photo.user?.name ?? "Unknown"} · ${formatDateTime(photo.scannedAt, env.timeZone)}`}
         >
-          <img src={photo.photoUrl} alt={`Proof photo for ${photo.room?.name ?? "room"}`} className="max-h-[70vh] w-full rounded-lg object-contain" />
+          <ProofPhoto src={photo.photoUrl} alt={`Proof photo for ${photo.room?.name ?? "room"}`} />
           <p className="text-xs text-fg-muted">This link is signed and expires shortly; reload the page for a fresh one.</p>
         </Dialog>
       )}
@@ -169,4 +172,30 @@ function HashCell({ hash }: { hash: string }) {
       <Copy className="size-3.5" aria-hidden />
     </button>
   );
+}
+
+/** Thumbnail that shows an icon instead of the browser's broken-image glyph if the photo can't load. */
+function PhotoThumb({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span className="flex size-full items-center justify-center bg-surface-muted text-fg-muted" title="Photo unavailable">
+        <ImageOff className="size-4" aria-hidden />
+      </span>
+    );
+  }
+  return <img src={src} alt="" loading="lazy" className="size-full object-cover" onError={() => setFailed(true)} />;
+}
+
+function ProofPhoto({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-muted px-4 py-12 text-center text-sm text-fg-muted">
+        <ImageOff className="size-6" aria-hidden />
+        The photo couldn&apos;t be loaded. Its link may have expired: reload the page and try again.
+      </div>
+    );
+  }
+  return <img src={src} alt={alt} className="max-h-[70vh] w-full rounded-lg object-contain" onError={() => setFailed(true)} />;
 }
