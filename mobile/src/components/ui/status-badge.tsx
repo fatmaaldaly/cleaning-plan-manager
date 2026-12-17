@@ -22,8 +22,16 @@ export function StatusBadge({ status, label }: { status: StatusTone; label?: str
   const meta = META[status];
 
   return (
-    <View style={[styles.badge, { backgroundColor: tone.bg }]} accessibilityLabel={`Status: ${label ?? meta.label}`}>
-      <Ionicons name={meta.icon} size={13} color={tone.fg} />
+    <View
+      style={[
+        styles.badge,
+        { backgroundColor: tone.bg },
+        // Pending sync is the one state that isn't settled yet: a dashed outline says "in transit".
+        status === "pending" ? [styles.pending, { borderColor: tone.fg }] : null,
+      ]}
+      accessibilityLabel={`Status: ${label ?? meta.label}`}
+    >
+      <Ionicons name={meta.icon} size={14} color={tone.fg} />
       <Text variant="label" style={{ color: tone.fg }}>
         {label ?? meta.label}
       </Text>
@@ -36,9 +44,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
-    paddingHorizontal: spacing.sm + 2,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: "transparent",
     alignSelf: "flex-start",
   },
+  pending: { borderStyle: "dashed" },
 });

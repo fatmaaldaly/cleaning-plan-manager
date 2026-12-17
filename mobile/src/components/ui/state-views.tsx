@@ -26,7 +26,7 @@ export function EmptyState({ icon, title, message, actionLabel, onAction, tone =
   return (
     <View style={styles.container} accessibilityRole="summary">
       <View style={[styles.iconCircle, { backgroundColor: iconBackground }]}>
-        <Ionicons name={icon} size={32} color={iconColor} />
+        <Ionicons name={icon} size={30} color={iconColor} />
       </View>
       <Text variant="heading" align="center">
         {title}
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 72,
     height: 72,
-    borderRadius: radius.pill,
+    borderRadius: radius.xl,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: spacing.sm,

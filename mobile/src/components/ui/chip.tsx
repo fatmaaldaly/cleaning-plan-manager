@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/theme-provider";
-import { radius, spacing } from "@/theme/tokens";
+import { fonts, radius, spacing } from "@/theme/tokens";
 import { Text } from "./text";
 
 export interface ChipOption<T extends string> {
@@ -44,7 +44,7 @@ export function ChipGroup<T extends string>({ options, value, onChange, accessib
               },
             ]}
           >
-            <Text variant="caption" style={{ color: selected ? colors.onPrimary : colors.text, fontWeight: "600" }}>
+            <Text variant="caption" style={{ color: selected ? colors.onPrimary : colors.text, fontFamily: fonts.bodyBold }}>
               {option.label}
               {option.count === undefined ? "" : `  ${option.count}`}
             </Text>
@@ -58,9 +58,10 @@ export function ChipGroup<T extends string>({ options, value, onChange, accessib
 const styles = StyleSheet.create({
   row: { gap: spacing.sm, paddingVertical: spacing.xxs },
   chip: {
-    paddingHorizontal: spacing.md + 2,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
 });

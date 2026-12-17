@@ -11,13 +11,9 @@ export interface CardProps {
 }
 
 export function Card({ children, onPress, style, accessibilityLabel }: CardProps) {
-  const { colors, isDark } = useTheme();
-  const base = [
-    styles.card,
-    { backgroundColor: colors.surface, borderColor: colors.border },
-    isDark ? null : styles.shadow,
-    style,
-  ];
+  const { colors } = useTheme();
+  // Resting surfaces are flat with a border; only floating things cast a shadow.
+  const base = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style];
 
   if (onPress === undefined) {
     return <View style={base}>{children}</View>;
@@ -27,7 +23,7 @@ export function Card({ children, onPress, style, accessibilityLabel }: CardProps
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [base, pressed ? { opacity: 0.85 } : null]}
+      style={({ pressed }) => [base, pressed ? styles.pressed : null]}
     >
       {children}
     </Pressable>
@@ -36,15 +32,9 @@ export function Card({ children, onPress, style, accessibilityLabel }: CardProps
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    borderWidth: 1,
     padding: spacing.lg,
   },
-  shadow: {
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
-  },
+  pressed: { transform: [{ scale: 0.985 }], opacity: 0.9 },
 });

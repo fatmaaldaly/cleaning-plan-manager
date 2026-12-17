@@ -55,6 +55,7 @@ export function Button({
           backgroundColor: pressed ? palette.pressed : palette.bg,
           borderColor: palette.border,
           opacity: disabled ? 0.5 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         style,
       ]}
@@ -82,6 +83,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   large: { minHeight: 52 },
-  medium: { minHeight: 44 },
+  medium: { minHeight: 48 },
   content: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
 });
