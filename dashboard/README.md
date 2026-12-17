@@ -25,7 +25,7 @@ enforces the role on every admin endpoint as well.
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@example.com` | the `SEED_ADMIN_PASSWORD` you set in `backend/.env` |
+| Admin | `admin@example.com` | `LocalAdmin#2026` (the default `SEED_ADMIN_PASSWORD` in `backend/.env.example`) |
 
 ## Scripts
 

@@ -67,7 +67,7 @@ export function RoomsPage() {
 
       <Card>
         <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
-          <div className="relative w-full sm:w-64">
+          <div className="relative order-1 w-full min-w-48 sm:w-auto sm:flex-1 xl:w-64 xl:flex-none">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted" aria-hidden />
             <input
               type="search"
@@ -81,6 +81,7 @@ export function RoomsPage() {
           {floors.length > 1 ? (
             <Segmented
               label="Floor"
+              className="order-3 xl:order-2"
               value={floor}
               onChange={setFloor}
               options={[
@@ -93,10 +94,10 @@ export function RoomsPage() {
             label="Status"
             value={status}
             onChange={setStatus}
-            className="sm:ml-auto"
+            className="order-2 xl:order-3 xl:ml-auto"
             options={[
-              { value: "active", label: "Active", count: activeCount },
-              { value: "inactive", label: "Inactive", count: all.length - activeCount },
+              { value: "active", label: "Active", count: rooms.isSuccess ? activeCount : undefined },
+              { value: "inactive", label: "Inactive", count: rooms.isSuccess ? all.length - activeCount : undefined },
               { value: "all", label: "All" },
             ]}
           />
@@ -197,9 +198,9 @@ function RoomsTable({ rooms }: { rooms: Room[] }) {
                     <span className="text-fg-muted">–</span>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <div className="flex -space-x-2">
+                      <div className="flex -space-x-1.5">
                         {staff.slice(0, 3).map((person) => (
-                          <Avatar key={person.id} name={person.name} className="size-7 ring-2 ring-surface" />
+                          <Avatar key={person.id} name={person.name} className="size-7 text-[10px] ring-2 ring-surface" />
                         ))}
                       </div>
                       <span className="truncate text-fg-muted">{staff.map((person) => person.name).join(", ")}</span>

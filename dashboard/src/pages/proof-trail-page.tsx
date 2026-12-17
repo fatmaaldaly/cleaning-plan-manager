@@ -121,9 +121,11 @@ export function ProofTrailPage() {
                 if (event.target.value !== "") update({ to: event.target.value });
               }}
             />
-            <Button variant="ghost" icon={X} onClick={resetFilters} disabled={!filtered} className="xl:mb-0">
-              Reset
-            </Button>
+            {filtered ? (
+              <Button variant="ghost" icon={X} onClick={resetFilters} className="justify-self-start">
+                Reset filters
+              </Button>
+            ) : null}
           </div>
         </div>
 

@@ -17,7 +17,7 @@ import { CHECKLIST, type ChecklistKey } from "@/features/scan/checklist";
 import { formatTime } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import { useTheme } from "@/theme/theme-provider";
-import { radius, spacing } from "@/theme/tokens";
+import { contentWidth, radius, spacing } from "@/theme/tokens";
 
 type Params = { qrToken?: string; roomId?: string; scannedAt?: string };
 
@@ -235,7 +235,9 @@ function ConfirmForm({ qrToken, roomId, scannedAt }: { qrToken: string; roomId: 
       </ScrollView>
 
       <View style={[styles.footer, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
-        <Button label="Record cleaning" icon="checkmark-done" onPress={() => void submit()} loading={saving} />
+        <View style={styles.footerInner}>
+          <Button label="Record cleaning" icon="checkmark-done" onPress={() => void submit()} loading={saving} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center" },
   flex: { flex: 1 },
   bold: { fontWeight: "600" },
-  content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
+  content: { ...contentWidth, padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
   roomCard: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   roomIcon: { width: 56, height: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   section: { gap: spacing.md },
@@ -266,4 +268,5 @@ const styles = StyleSheet.create({
   photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.lg },
   photoActions: { flexDirection: "row", gap: spacing.md, marginTop: spacing.md },
   footer: { padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth },
+  footerInner: { ...contentWidth },
 });

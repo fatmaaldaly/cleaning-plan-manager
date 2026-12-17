@@ -12,7 +12,7 @@ import { formatTime } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import type { PendingScan } from "@/offline/types";
 import { useTheme } from "@/theme/theme-provider";
-import { radius, spacing, type StatusTone } from "@/theme/tokens";
+import { narrowContentWidth, radius, spacing, type StatusTone } from "@/theme/tokens";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -164,12 +164,12 @@ export default function DoneScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  content: { flex: 1, justifyContent: "center", padding: spacing.xl, gap: spacing.xl },
+  content: { ...narrowContentWidth, flex: 1, justifyContent: "center", padding: spacing.xl, gap: spacing.xl },
   hero: { alignItems: "center", gap: spacing.md },
   iconRing: { width: 112, height: 112, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
   message: { maxWidth: 320 },
   summary: { gap: spacing.sm },
   summaryTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   photoRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  actions: { padding: spacing.lg, gap: spacing.sm },
+  actions: { ...narrowContentWidth, padding: spacing.lg, gap: spacing.sm },
 });

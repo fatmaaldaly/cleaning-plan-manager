@@ -46,7 +46,7 @@ export function RoomDetailPage() {
         {back}
         <Skeleton className="mb-2 h-8 w-64" />
         <Skeleton className="mb-6 h-4 w-40" />
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
           <Card>
             <TableSkeleton rows={3} columns={4} />
           </Card>
@@ -115,7 +115,7 @@ function RoomDetail({ room }: { room: Room }) {
         }
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
         <SchedulesCard room={room} />
         <QrCard room={room} />
       </div>
@@ -255,26 +255,31 @@ function QrCard({ room }: { room: Room }) {
   return (
     <Card>
       <CardHeader title="Room QR code" description="Staff scan it on entry to record a cleaning." />
-      <div className="p-5">
-        <div className="rounded-xl border border-line bg-white p-4">
+      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start xl:flex-col xl:items-stretch">
+        <div className="mx-auto w-full max-w-64 shrink-0 rounded-xl border border-line bg-white p-4 sm:mx-0 sm:w-56 xl:w-full xl:max-w-none">
           <RoomQr roomId={room.id} qrToken={room.qrToken} roomName={room.name} />
         </div>
-        {room.isActive ? null : (
-          <p className="mt-3 rounded-lg bg-due-soft px-3 py-2 text-xs text-due">
-            This room is inactive, so its code isn&apos;t accepted right now.
+        <div className="min-w-0 flex-1">
+          <p className="hidden text-sm text-fg-muted sm:block xl:hidden">
+            Print the code and fix it at the room&apos;s entrance. Issuing a new code makes the printed one stop working.
           </p>
-        )}
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Link to={`/rooms/print?ids=${room.id}`} className={buttonClasses("secondary", "sm")}>
-            <Printer className="size-4" aria-hidden /> Print
-          </Link>
-          <Button size="sm" variant="secondary" icon={Download} onClick={() => void download()}>
-            PNG
+          {room.isActive ? null : (
+            <p className="mt-3 rounded-lg bg-due-soft px-3 py-2 text-xs text-due xl:mt-0">
+              This room is inactive, so its code isn&apos;t accepted right now.
+            </p>
+          )}
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Link to={`/rooms/print?ids=${room.id}`} className={buttonClasses("secondary", "sm")}>
+              <Printer className="size-4" aria-hidden /> Print
+            </Link>
+            <Button size="sm" variant="secondary" icon={Download} onClick={() => void download()}>
+              PNG
+            </Button>
+          </div>
+          <Button size="sm" variant="ghost" icon={RefreshCw} className="mt-2 w-full" onClick={() => setConfirmRegenerate(true)}>
+            Issue a new code
           </Button>
         </div>
-        <Button size="sm" variant="ghost" icon={RefreshCw} className="mt-2 w-full" onClick={() => setConfirmRegenerate(true)}>
-          Issue a new code
-        </Button>
       </div>
 
       <ConfirmDialog

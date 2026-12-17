@@ -16,7 +16,7 @@ import { formatDayLabel } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import type { PendingScan } from "@/offline/types";
 import { useTheme } from "@/theme/theme-provider";
-import { spacing } from "@/theme/tokens";
+import { contentWidth, spacing } from "@/theme/tokens";
 
 type Row = { kind: "local"; scan: PendingScan } | { kind: "server"; item: HistoryItem };
 
@@ -145,7 +145,7 @@ function Separator() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
+  list: { ...contentWidth, paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
   header: { gap: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   sectionHeader: { paddingTop: spacing.lg, paddingBottom: spacing.sm },
   separator: { height: spacing.md },

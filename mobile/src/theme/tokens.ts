@@ -130,3 +130,16 @@ export const typography = {
 } as const;
 
 export type TypographyVariant = keyof typeof typography;
+
+/**
+ * Content width on tablets. Screens stay full width on phones; on an iPad their content is
+ * centred and capped so cards and buttons don't stretch across the whole screen.
+ */
+export const layout = {
+  contentMaxWidth: 720,
+  narrowMaxWidth: 480,
+} as const;
+
+/** Spread into a content container style: full width, capped and centred on wide screens. */
+export const contentWidth = { width: "100%", maxWidth: layout.contentMaxWidth, alignSelf: "center" } as const;
+export const narrowContentWidth = { width: "100%", maxWidth: layout.narrowMaxWidth, alignSelf: "center" } as const;
