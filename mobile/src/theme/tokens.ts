@@ -3,27 +3,29 @@
  * so light and dark mode stay consistent.
  */
 
+/**
+ * "Back-of-house wayfinding": signage blue on cool neutrals. The same values live in
+ * dashboard/src/index.css, so both apps share one palette.
+ */
 const palette = {
-  teal50: "#F0FDFA",
-  teal100: "#CCFBF1",
-  teal600: "#0D9488",
-  teal700: "#0F766E",
-  teal800: "#115E59",
-  teal300: "#5EEAD4",
-  slate50: "#F8FAFC",
-  slate100: "#F1F5F9",
-  slate200: "#E2E8F0",
-  slate300: "#CBD5E1",
-  slate400: "#94A3B8",
-  slate500: "#64748B",
-  slate600: "#475569",
-  slate700: "#334155",
-  slate800: "#1E293B",
-  slate900: "#0F172A",
-  ink: "#0B1416",
-  inkRaised: "#121D20",
-  inkBorder: "#22322F",
+  blue50: "#E8EDFA",
+  blue600: "#23408E",
+  blue700: "#1B3270",
+  blue300: "#8EA6F2",
+  blue200: "#B3C3F7",
+  blueNight: "#1C2540",
+  canvas: "#F6F7F9",
   white: "#FFFFFF",
+  muted: "#F0F2F5",
+  line: "#E3E6EC",
+  ink: "#1A1F2B",
+  inkMuted: "#5B6474",
+  night: "#0F131B",
+  nightRaised: "#171C26",
+  nightMuted: "#1D2330",
+  nightLine: "#262D3A",
+  nightInk: "#E8ECF3",
+  nightInkMuted: "#98A2B3",
 } as const;
 
 export interface ColorScheme {
@@ -42,6 +44,8 @@ export interface ColorScheme {
   dangerSoft: string;
   overlay: string;
   skeleton: string;
+  /** Ink-tinted shadow for floating surfaces (sheets, toasts, the scan confirmation). */
+  shadow: string;
   /** Status colors: foreground (text/icon) and a soft background for badges. */
   status: Record<StatusTone, { fg: string; bg: string }>;
 }
@@ -49,54 +53,56 @@ export interface ColorScheme {
 export type StatusTone = "done" | "due" | "overdue" | "upcoming" | "pending" | "missed";
 
 export const lightColors: ColorScheme = {
-  background: palette.slate50,
+  background: palette.canvas,
   surface: palette.white,
-  surfaceMuted: palette.slate100,
-  border: palette.slate200,
-  text: palette.slate900,
-  textMuted: palette.slate500,
+  surfaceMuted: palette.muted,
+  border: palette.line,
+  text: palette.ink,
+  textMuted: palette.inkMuted,
   textInverse: palette.white,
-  primary: palette.teal700,
-  primaryPressed: palette.teal800,
-  primarySoft: palette.teal50,
+  primary: palette.blue600,
+  primaryPressed: palette.blue700,
+  primarySoft: palette.blue50,
   onPrimary: palette.white,
-  danger: "#DC2626",
-  dangerSoft: "#FEF2F2",
-  overlay: "rgba(15, 23, 42, 0.55)",
-  skeleton: palette.slate200,
+  danger: "#B42318",
+  dangerSoft: "#FEE4E2",
+  overlay: "rgba(26, 31, 43, 0.55)",
+  skeleton: "#E9ECF1",
+  shadow: palette.ink,
   status: {
     done: { fg: "#15803D", bg: "#DCFCE7" },
     due: { fg: "#B45309", bg: "#FEF3C7" },
-    overdue: { fg: "#B91C1C", bg: "#FEE2E2" },
-    missed: { fg: "#B91C1C", bg: "#FEE2E2" },
-    upcoming: { fg: palette.slate600, bg: palette.slate100 },
-    pending: { fg: "#6D28D9", bg: "#EDE9FE" },
+    overdue: { fg: "#B42318", bg: "#FEE4E2" },
+    missed: { fg: "#B42318", bg: "#FEE4E2" },
+    upcoming: { fg: palette.inkMuted, bg: palette.muted },
+    pending: { fg: "#475467", bg: "#EEF1F5" },
   },
 };
 
 export const darkColors: ColorScheme = {
-  background: palette.ink,
-  surface: palette.inkRaised,
-  surfaceMuted: "#18262A",
-  border: palette.inkBorder,
-  text: "#E7EEF0",
-  textMuted: "#8FA3A9",
-  textInverse: palette.slate900,
-  primary: "#2DD4BF",
-  primaryPressed: palette.teal300,
-  primarySoft: "#0F2F2C",
-  onPrimary: "#042F2B",
-  danger: "#F87171",
-  dangerSoft: "#3A1416",
+  background: palette.night,
+  surface: palette.nightRaised,
+  surfaceMuted: palette.nightMuted,
+  border: palette.nightLine,
+  text: palette.nightInk,
+  textMuted: palette.nightInkMuted,
+  textInverse: palette.night,
+  primary: palette.blue300,
+  primaryPressed: palette.blue200,
+  primarySoft: palette.blueNight,
+  onPrimary: palette.night,
+  danger: "#F97066",
+  dangerSoft: "#3B1513",
   overlay: "rgba(0, 0, 0, 0.6)",
-  skeleton: "#1F2E31",
+  skeleton: "#1F2531",
+  shadow: "#000000",
   status: {
-    done: { fg: "#4ADE80", bg: "#123222" },
-    due: { fg: "#FBBF24", bg: "#3A2C0C" },
-    overdue: { fg: "#F87171", bg: "#3A1416" },
-    missed: { fg: "#F87171", bg: "#3A1416" },
-    upcoming: { fg: "#A9B8BD", bg: "#1C2A2E" },
-    pending: { fg: "#C4B5FD", bg: "#2A2145" },
+    done: { fg: "#4ADE80", bg: "#12301F" },
+    due: { fg: "#FBBF24", bg: "#3A2A0A" },
+    overdue: { fg: "#F97066", bg: "#3B1513" },
+    missed: { fg: "#F97066", bg: "#3B1513" },
+    upcoming: { fg: palette.nightInkMuted, bg: palette.nightMuted },
+    pending: { fg: "#B4BECC", bg: "#222936" },
   },
 };
 
@@ -111,22 +117,40 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
+/** Radius by role: badges/inputs 6, buttons/cards 10, sheets 16; the room plate keeps a 4px sign corner. */
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  plate: 4,
+  sm: 6,
+  md: 10,
+  lg: 12,
+  xl: 16,
   pill: 999,
 } as const;
 
+/** Loaded in the root layout. Overpass (road-sign lettering) for names and numbers, Atkinson Hyperlegible for reading. */
+export const fonts = {
+  display: "Overpass_700Bold",
+  displayMedium: "Overpass_600SemiBold",
+  body: "AtkinsonHyperlegible_400Regular",
+  bodyBold: "AtkinsonHyperlegible_700Bold",
+} as const;
+
+/** Type scale on a 1.25 ratio (12 / 14 / 16 / 20 / 25 / 31). Weight comes from the font file, not fontWeight. */
 export const typography = {
-  display: { fontSize: 28, lineHeight: 34, fontWeight: "700", letterSpacing: -0.4 },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: "700", letterSpacing: -0.2 },
-  heading: { fontSize: 17, lineHeight: 22, fontWeight: "600" },
-  body: { fontSize: 15, lineHeight: 21, fontWeight: "400" },
-  bodyStrong: { fontSize: 15, lineHeight: 21, fontWeight: "600" },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: "400" },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.4 },
+  display: { fontFamily: fonts.display, fontSize: 31, lineHeight: 36, letterSpacing: -0.4 },
+  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 30, letterSpacing: -0.2 },
+  heading: { fontFamily: fonts.displayMedium, fontSize: 20, lineHeight: 26 },
+  plate: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, fontVariant: ["tabular-nums"] },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
+  bodyStrong: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
+  caption: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  captionStrong: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16 },
+} as const;
+
+/** Floating surfaces only; resting surfaces are flat with a 1px border. */
+export const elevation = {
+  overlay: { shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;
