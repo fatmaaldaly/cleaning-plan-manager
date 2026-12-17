@@ -2,7 +2,7 @@ import { z } from "zod";
 import { fromDbError } from "../../lib/db-errors.js";
 import { AppError, conflict, errorBody, notFound } from "../../lib/errors.js";
 import { detectImageType } from "../../lib/image.js";
-import { signPhotoUrls } from "../../lib/photos.js";
+import { signPhotoUrls, type PublicUrl } from "../../lib/photos.js";
 import { SCAN_PHOTOS_BUCKET, type Db } from "../../lib/supabase.js";
 import { localDayRange } from "../../lib/time.js";
 import type { ListScansQuery, ScanDto, ScanInput, SyncResult } from "./schemas.js";
@@ -145,7 +145,7 @@ export async function syncScans(db: Db, service: Db, inputs: readonly ScanInput[
  * scan's photo again before it is attached overwrites the half-finished upload, and
  * once attached, a repeat request with the same file type returns the stored photo.
  */
-export async function attachPhoto(db: Db, service: Db, userId: string, scanId: string, file: Buffer) {
+export async function attachPhoto(db: Db, service: Db, publicUrl: PublicUrl, userId: string, scanId: string, file: Buffer) {
   const { data: scan, error } = await db.from("scans").select(SCAN_COLUMNS).eq("id", scanId).maybeSingle();
   if (error !== null) throw fromDbError(error, "Could not load the scan");
   if (scan === null || scan.user_id !== userId) throw notFound("Scan not found");
@@ -169,7 +169,7 @@ export async function attachPhoto(db: Db, service: Db, userId: string, scanId: s
     row = scanRowSchema.parse(attached.data);
   }
 
-  const urls = await signPhotoUrls(service, [path]);
+  const urls = await signPhotoUrls(service, publicUrl, [path]);
   const photoUrl = urls.get(path);
   if (photoUrl === undefined) throw new AppError(502, "Could not create a link to the photo");
   return { scan: toScanDto(row), photoUrl };
@@ -179,7 +179,7 @@ export async function attachPhoto(db: Db, service: Db, userId: string, scanId: s
 // History
 // ---------------------------------------------------------------------------
 
-export async function listMyScans(db: Db, service: Db, userId: string, page: number, pageSize: number) {
+export async function listMyScans(db: Db, service: Db, publicUrl: PublicUrl, userId: string, page: number, pageSize: number) {
   const { from, to } = paginate(page, pageSize);
   const { data, error, count } = await db
     .from("scans")
@@ -192,7 +192,7 @@ export async function listMyScans(db: Db, service: Db, userId: string, page: num
   const rows = z.array(scanRowSchema).parse(data);
   const [rooms, photoUrls] = await Promise.all([
     loadRooms(service, rows.map((row) => row.room_id)),
-    signPhotoUrls(service, rows.map((row) => row.photo_url)),
+    signPhotoUrls(service, publicUrl, rows.map((row) => row.photo_url)),
   ]);
 
   const total = count ?? rows.length;
@@ -216,7 +216,7 @@ const adminScanRowSchema = scanRowSchema.extend({
 });
 
 /** Admin proof trail: every scan, filterable by room, staff member and local date range. */
-export async function listScans(db: Db, service: Db, query: ListScansQuery, timeZone: string) {
+export async function listScans(db: Db, service: Db, publicUrl: PublicUrl, query: ListScansQuery, timeZone: string) {
   const { from, to } = paginate(query.page, query.pageSize);
   // Runs as the admin user: RLS lets admins read all scans, rooms (without QR tokens) and the audit log.
   let request = db
@@ -239,7 +239,7 @@ export async function listScans(db: Db, service: Db, query: ListScansQuery, time
   if (error !== null) throw fromDbError(error, "Could not load scans");
 
   const rows = z.array(adminScanRowSchema).parse(data);
-  const photoUrls = await signPhotoUrls(service, rows.map((row) => row.photo_url));
+  const photoUrls = await signPhotoUrls(service, publicUrl, rows.map((row) => row.photo_url));
   const total = count ?? rows.length;
 
   return {
