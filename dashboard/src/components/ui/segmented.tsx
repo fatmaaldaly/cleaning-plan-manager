@@ -34,8 +34,8 @@ export function Segmented<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(optionValue)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-              selected ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg",
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold transition-colors",
+              selected ? "bg-surface text-fg ring-1 ring-line" : "text-fg-muted hover:text-fg",
             )}
           >
             {Icon === undefined ? null : <Icon className="size-4" aria-hidden />}
@@ -43,7 +43,7 @@ export function Segmented<T extends string>({
             {count === undefined ? null : (
               <span
                 className={cn(
-                  "rounded-full px-1.5 text-xs tabular-nums",
+                  "rounded-sm px-1.5 text-xs font-bold tabular-nums",
                   selected ? "bg-brand-soft text-brand" : "bg-surface text-fg-muted",
                 )}
               >

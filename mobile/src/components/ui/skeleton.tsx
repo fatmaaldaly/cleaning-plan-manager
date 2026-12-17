@@ -40,11 +40,12 @@ export function CardSkeleton() {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.row}>
+        <Skeleton width={48} height={48} rounded={radius.plate} />
         <View style={styles.lines}>
-          <Skeleton width="60%" height={16} />
-          <Skeleton width="40%" height={12} />
+          <Skeleton width="65%" height={18} />
+          <Skeleton width="45%" height={12} />
         </View>
-        <Skeleton width={72} height={24} rounded={radius.pill} />
+        <Skeleton width={72} height={24} rounded={radius.sm} />
       </View>
     </View>
   );
@@ -61,8 +62,8 @@ export function ListSkeleton({ count = 5 }: { count?: number }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: spacing.lg },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
+  card: { borderRadius: radius.md, borderWidth: 1, padding: spacing.lg },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   lines: { flex: 1, gap: spacing.sm },
   list: { gap: spacing.md },
 });

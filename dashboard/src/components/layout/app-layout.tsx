@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { DoorOpen, LayoutDashboard, LogOut, Menu, Monitor, Moon, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { DoorOpen, LayoutDashboard, LogOut, Menu, Monitor, Moon, ScanLine, ShieldCheck, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useAuth, useCurrentUser } from "@/auth/auth-context";
@@ -23,11 +23,11 @@ const THEMES: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex size-9 items-center justify-center rounded-lg bg-brand text-on-brand shadow-sm">
-        <Sparkles className="size-5" aria-hidden />
+      <span className="flex size-9 items-center justify-center rounded-plate bg-brand text-on-brand">
+        <ScanLine className="size-5" aria-hidden />
       </span>
       <div className="leading-tight">
-        <div className="text-sm font-bold text-fg">Cleaning Plan</div>
+        <div className="font-display text-base font-bold text-fg">Cleaning Plan</div>
         <div className="text-xs text-fg-muted">Admin dashboard</div>
       </div>
     </div>
@@ -54,8 +54,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                isActive ? "bg-brand-soft text-brand" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+                "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-bold transition-colors",
+                isActive
+                  ? "bg-brand-soft text-brand before:absolute before:inset-y-1.5 before:-left-3 before:w-1 before:rounded-r-sm before:bg-brand"
+                  : "text-fg-muted hover:bg-surface-muted hover:text-fg",
               )
             }
           >
@@ -66,7 +68,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="space-y-3 border-t border-line p-3">
-        <div role="radiogroup" aria-label="Theme" className="flex rounded-lg bg-surface-muted p-1">
+        <div role="radiogroup" aria-label="Theme" className="flex rounded-md bg-surface-muted p-1">
           {THEMES.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
@@ -78,7 +80,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               onClick={() => setPreference(value)}
               className={cn(
                 "flex flex-1 items-center justify-center rounded-md py-1.5 transition-colors",
-                preference === value ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg",
+                preference === value ? "bg-surface text-fg ring-1 ring-line" : "text-fg-muted hover:text-fg",
               )}
             >
               <Icon className="size-4" aria-hidden />
@@ -86,10 +88,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-3 rounded-lg px-2 py-1.5">
+        <div className="flex items-center gap-3 rounded-md px-2 py-1.5">
           <Avatar name={user.name} />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium text-fg">{user.name}</div>
+            <div className="truncate text-sm font-bold text-fg">{user.name}</div>
             <div className="truncate text-xs text-fg-muted">{user.email ?? "Admin"}</div>
           </div>
           <IconButton icon={LogOut} label="Sign out" onClick={() => signOut("user")} />
@@ -129,10 +131,10 @@ export function AppLayout() {
           <button
             type="button"
             aria-label="Close menu"
-            className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-fg/50 backdrop-blur-[2px] dark:bg-black/60"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-line bg-surface shadow-2xl">
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-line bg-surface shadow-overlay">
             <IconButton icon={X} label="Close menu" onClick={() => setDrawerOpen(false)} className="absolute top-4 right-3" />
             <SidebarContent onNavigate={() => setDrawerOpen(false)} />
           </div>

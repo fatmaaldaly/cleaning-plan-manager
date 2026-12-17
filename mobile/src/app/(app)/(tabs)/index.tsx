@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { Pressable, RefreshControl, SectionList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { errorMessage } from "@/api/errors";
 import { useCurrentUser } from "@/auth/auth-provider";
@@ -118,18 +118,21 @@ export default function RoomsScreen() {
           onAction={() => void rooms.refetch()}
         />
       ) : null}
-      {rooms.data === undefined ? <Skeleton height={148} rounded={radius.lg} /> : <ProgressCard counts={counts} />}
-      {items.length > 0 ? (
-        <View style={styles.filters}>
-          <SearchField value={search} onChangeText={setSearch} placeholder="Search rooms" />
-          {floors.length > 1 ? (
-            <ChipGroup options={floorOptions} value={floor} onChange={setFloor} accessibilityLabel="Filter by floor" />
-          ) : null}
-          <ChipGroup options={statusOptions} value={status} onChange={setStatus} accessibilityLabel="Filter by status" />
-        </View>
-      ) : null}
+      {rooms.data === undefined ? <Skeleton height={148} rounded={radius.md} /> : <ProgressCard counts={counts} />}
     </View>
   );
+
+  // Search and filters stay pinned to the top while the room list scrolls under them.
+  const filterBar =
+    items.length > 0 ? (
+      <View style={[styles.filters, { backgroundColor: colors.background }]}>
+        <SearchField value={search} onChangeText={setSearch} placeholder="Search rooms" />
+        {floors.length > 1 ? (
+          <ChipGroup options={floorOptions} value={floor} onChange={setFloor} accessibilityLabel="Filter by floor" />
+        ) : null}
+        <ChipGroup options={statusOptions} value={status} onChange={setStatus} accessibilityLabel="Filter by status" />
+      </View>
+    ) : null;
 
   let empty;
   if (rooms.isPending) {
@@ -158,21 +161,24 @@ export default function RoomsScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: colors.background }]}>
-      <FlatList
-        data={visible}
+      <SectionList
+        sections={[{ key: "rooms", data: visible }]}
         keyExtractor={(item) => item.scheduleId}
-        renderItem={({ item }) => <RoomCard room={item} status={item.displayStatus} />}
+        renderItem={({ item, index }) => <RoomCard room={item} status={item.displayStatus} index={index} />}
+        renderSectionHeader={() => filterBar}
+        stickySectionHeadersEnabled
         ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        ListFooterComponent={
-          filtersActive && visible.length > 0 ? (
+        renderSectionFooter={() =>
+          visible.length === 0 ? (
+            empty
+          ) : filtersActive ? (
             <Pressable onPress={resetFilters} accessibilityRole="button" style={styles.footer}>
-              <Ionicons name="close-circle-outline" size={16} color={colors.textMuted} />
+              <Ionicons name="close-circle-outline" size={18} color={colors.textMuted} />
               <Text variant="caption" tone="muted">
-                Showing {visible.length} of {items.length} · Clear filters
+                Showing {visible.length} of {items.length}. Clear filters
               </Text>
             </Pressable>
-          ) : undefined
+          ) : null
         }
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}
@@ -199,14 +205,15 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   list: { ...contentWidth, padding: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
   header: { gap: spacing.lg, marginBottom: spacing.lg },
-  filters: { gap: spacing.md },
-  scanButton: { width: 48, height: 48, borderRadius: radius.lg, alignItems: "center", justifyContent: "center" },
+  filters: { gap: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.md },
+  scanButton: { width: 52, height: 52, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   separator: { height: spacing.md },
   footer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.xs,
+    minHeight: 48,
     paddingVertical: spacing.lg,
   },
 });

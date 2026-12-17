@@ -1,3 +1,8 @@
+import {
+  AtkinsonHyperlegible_400Regular,
+  AtkinsonHyperlegible_700Bold,
+} from "@expo-google-fonts/atkinson-hyperlegible";
+import { Overpass_600SemiBold, Overpass_700Bold, useFonts } from "@expo-google-fonts/overpass";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
@@ -31,12 +36,20 @@ export default function RootLayout() {
 function RootNavigator() {
   const { state } = useAuth();
   const { colors, isDark } = useTheme();
+  // A font that fails to load falls back to the system font rather than blocking the app.
+  const [fontsLoaded, fontError] = useFonts({
+    Overpass_600SemiBold,
+    Overpass_700Bold,
+    AtkinsonHyperlegible_400Regular,
+    AtkinsonHyperlegible_700Bold,
+  });
+  const ready = state.status !== "loading" && (fontsLoaded || fontError !== null);
 
   useEffect(() => {
-    if (state.status !== "loading") SplashScreen.hide();
-  }, [state.status]);
+    if (ready) SplashScreen.hide();
+  }, [ready]);
 
-  if (state.status === "loading") return null;
+  if (!ready) return null;
 
   const base = isDark ? DarkTheme : DefaultTheme;
   const navigationTheme = {

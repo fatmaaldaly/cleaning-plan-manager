@@ -9,7 +9,7 @@ import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { AuthScreen } from "@/features/auth/auth-screen";
 import { emailSchema, fieldError, loginPasswordSchema } from "@/features/auth/validation";
-import { spacing } from "@/theme/tokens";
+import { fonts, spacing } from "@/theme/tokens";
 
 export default function LoginScreen() {
   const { state, signIn } = useAuth();
@@ -103,5 +103,5 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   footerRow: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap", justifyContent: "center" },
   forgot: { alignSelf: "flex-end", marginTop: -spacing.sm },
-  bold: { fontWeight: "600" },
+  bold: { fontFamily: fonts.bodyBold },
 });

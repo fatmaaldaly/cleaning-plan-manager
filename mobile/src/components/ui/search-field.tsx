@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
-    minHeight: 46,
+    minHeight: 48,
   },
   input: { flex: 1, paddingVertical: spacing.sm },
 });

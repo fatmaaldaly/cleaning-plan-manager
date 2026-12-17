@@ -1,4 +1,4 @@
-import { CircleAlert, Clock, LogIn, Mail, QrCode, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
+import { CircleAlert, Clock, LogIn, Mail, QrCode, ScanLine, ShieldCheck, WifiOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { api } from "@/api/endpoints";
@@ -55,52 +55,61 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-[#0F766E] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden
-          className="absolute -top-32 -right-32 size-96 rounded-full bg-white/10 blur-3xl"
-        />
-        <div aria-hidden className="absolute -bottom-40 -left-24 size-[28rem] rounded-full bg-teal-300/20 blur-3xl" />
-        <div className="relative flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <Sparkles className="size-5" aria-hidden />
+      {/* Always the deep signage blue, whatever the theme. */}
+      <section className="theme-light hidden bg-brand p-12 text-on-brand lg:flex lg:flex-col lg:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-plate bg-on-brand text-brand">
+            <ScanLine className="size-5" aria-hidden />
           </span>
-          <span className="text-lg font-semibold">Cleaning Plan</span>
+          <span className="font-display text-lg font-bold">Cleaning Plan</span>
         </div>
-        <div className="relative max-w-md">
-          <h1 className="text-4xl leading-tight font-bold tracking-tight">Proof that every room was cleaned, on time.</h1>
+
+        <div className="max-w-md">
+          {/* A room's door sign, as staff meet it in the corridor. */}
+          <div aria-hidden className="mb-10 flex w-fit items-center gap-4 rounded-lg bg-surface py-4 pr-6 pl-4 text-fg">
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-plate bg-brand font-display text-2xl font-bold text-on-brand">
+              2
+            </span>
+            <div>
+              <div className="font-display text-lg leading-tight font-bold">Meeting Room A</div>
+              <div className="mt-1 flex items-center gap-1.5 text-sm text-fg-muted">
+                <QrCode className="size-4" /> Scan on arrival
+              </div>
+            </div>
+          </div>
+          <h1 className="font-display text-2xl leading-tight font-bold xl:text-[2.4rem] xl:leading-[1.15]">
+            Proof that every room was cleaned, on time.
+          </h1>
           <ul className="mt-8 space-y-4">
             {FEATURES.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-teal-50">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                  <Icon className="size-4" aria-hidden />
-                </span>
+              <li key={text} className="flex items-center gap-3 text-on-brand/85">
+                <Icon className="size-5 shrink-0" aria-hidden />
                 {text}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-teal-100/80">OrderKing Egypt · Cairo</p>
+        <p className="text-sm text-on-brand/70">OrderKing Egypt, Cairo</p>
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 lg:hidden">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-brand text-on-brand">
-              <Sparkles className="size-5" aria-hidden />
+            <span className="flex size-11 items-center justify-center rounded-plate bg-brand text-on-brand">
+              <ScanLine className="size-5" aria-hidden />
             </span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-fg">Sign in</h2>
+          <h2 className="font-display text-2xl font-bold text-fg">Sign in</h2>
           <p className="mt-1 text-sm text-fg-muted">Admin accounts only. Cleaning staff use the mobile app.</p>
 
           {expired && formError === null ? (
-            <div className="mt-6 flex items-start gap-2.5 rounded-lg bg-due-soft px-3.5 py-3 text-sm text-due" role="status">
+            <div className="mt-6 flex items-start gap-2.5 rounded-md bg-due-soft px-3.5 py-3 text-sm text-due" role="status">
               <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
               Your session expired. Please sign in again.
             </div>
           ) : null}
           {formError === null ? null : (
-            <div className="mt-6 flex items-start gap-2.5 rounded-lg bg-overdue-soft px-3.5 py-3 text-sm text-overdue" role="alert">
+            <div className="mt-6 flex items-start gap-2.5 rounded-md bg-overdue-soft px-3.5 py-3 text-sm text-overdue" role="alert">
               <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
               {formError}
             </div>
@@ -131,7 +140,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setResetOpen(true)}
-                className="mt-2 text-sm font-medium text-brand hover:underline"
+                className="mt-2 text-sm font-bold text-brand hover:underline"
               >
                 Forgot password?
               </button>

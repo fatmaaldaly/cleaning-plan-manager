@@ -8,64 +8,93 @@
  * use one class (bg-surface, text-fg, border-line) and look right in light and dark mode.
  * The palette matches the mobile app.
  */
-:root {
-  --canvas: #f8fafc;
+:root,
+.theme-light {
+  --canvas: #f6f7f9;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --line: #e2e8f0;
-  --fg: #0f172a;
-  --fg-muted: #64748b;
-  --brand: #0f766e;
-  --brand-hover: #115e59;
-  --brand-soft: #f0fdfa;
+  --surface-muted: #f0f2f5;
+  --line: #e3e6ec;
+  --fg: #1a1f2b;
+  --fg-muted: #5b6474;
+  --brand: #23408e;
+  --brand-hover: #1b3270;
+  --brand-soft: #e8edfa;
   --on-brand: #ffffff;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
+  --shadow-ink: 26 31 43;
 
   --done: #15803d;
   --done-soft: #dcfce7;
   --due: #b45309;
   --due-soft: #fef3c7;
-  --overdue: #b91c1c;
-  --overdue-soft: #fee2e2;
-  --upcoming: #475569;
-  --upcoming-soft: #f1f5f9;
-  --info: #6d28d9;
-  --info-soft: #ede9fe;
+  --overdue: #b42318;
+  --overdue-soft: #fee4e2;
+  --upcoming: #5b6474;
+  --upcoming-soft: #f0f2f5;
+  --info: #475467;
+  --info-soft: #eef1f5;
 
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0b1416;
-  --surface: #121d20;
-  --surface-muted: #18262a;
-  --line: #22322f;
-  --fg: #e7eef0;
-  --fg-muted: #8fa3a9;
-  --brand: #2dd4bf;
-  --brand-hover: #5eead4;
-  --brand-soft: #0f2f2c;
-  --on-brand: #042f2b;
-  --danger: #f87171;
-  --danger-soft: #3a1416;
+  --canvas: #0f131b;
+  --surface: #171c26;
+  --surface-muted: #1d2330;
+  --line: #262d3a;
+  --fg: #e8ecf3;
+  --fg-muted: #98a2b3;
+  --brand: #8ea6f2;
+  --brand-hover: #b3c3f7;
+  --brand-soft: #1c2540;
+  --on-brand: #0f131b;
+  --danger: #f97066;
+  --danger-soft: #3b1513;
+  --shadow-ink: 0 0 0;
 
   --done: #4ade80;
-  --done-soft: #123222;
+  --done-soft: #12301f;
   --due: #fbbf24;
-  --due-soft: #3a2c0c;
-  --overdue: #f87171;
-  --overdue-soft: #3a1416;
-  --upcoming: #a9b8bd;
-  --upcoming-soft: #1c2a2e;
-  --info: #c4b5fd;
-  --info-soft: #2a2145;
+  --due-soft: #3a2a0a;
+  --overdue: #f97066;
+  --overdue-soft: #3b1513;
+  --upcoming: #98a2b3;
+  --upcoming-soft: #1d2330;
+  --info: #b4becc;
+  --info-soft: #222936;
 
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Overpass (road-sign lettering) for titles, room names and numbers; Atkinson Hyperlegible for reading. */
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Overpass Variable", "Overpass", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale on a 1.25 ratio: 12 / 14 / 16 / 20 / 25 / 31. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.9375rem;
+  --text-2xl--line-height: 2.25rem;
+
+  /* Radius by role: badges/inputs 6, buttons/cards 10, sheets/dialogs 16, room plate 4. */
+  --radius-plate: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+
+  /* Flat surfaces rest on a border; only floating things (dialogs, menus, toasts) cast a shadow. */
+  --shadow-overlay: 0 2px 4px rgb(var(--shadow-ink) / 0.06), 0 12px 32px rgb(var(--shadow-ink) / 0.14);
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -95,7 +124,6 @@
 @layer base {
   body {
     @apply bg-canvas text-fg antialiased;
-    font-feature-settings: "cv11", "ss01";
   }
 
   :focus-visible {
@@ -107,9 +135,31 @@
   }
 }
 
+/* Dialogs fade and settle in; nothing moves when the user asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in 160ms ease-out;
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+  .list-enter > * {
+    animation: item-in 220ms ease-out both;
+  }
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
 /* Native <dialog> backdrop. */
 dialog::backdrop {
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(26 31 43 / 0.55);
   backdrop-filter: blur(2px);
 }
 

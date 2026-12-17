@@ -16,8 +16,8 @@ export function ScreenHeader({ eyebrow, title, subtitle, right }: ScreenHeaderPr
     <View style={styles.row}>
       <View style={styles.text}>
         {eyebrow === undefined ? null : (
-          <Text variant="label" tone="muted">
-            {eyebrow.toUpperCase()}
+          <Text variant="caption" tone="muted">
+            {eyebrow}
           </Text>
         )}
         <Text variant="display" accessibilityRole="header">

@@ -23,10 +23,10 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
             <View style={[styles.logo, { backgroundColor: colors.primary }]}>
-              <Ionicons name="sparkles" size={28} color={colors.onPrimary} />
+              <Ionicons name="scan" size={28} color={colors.onPrimary} />
             </View>
-            <Text variant="label" tone="primary">
-              CLEANING PLAN
+            <Text variant="heading" tone="primary">
+              Cleaning Plan
             </Text>
           </View>
 
@@ -55,8 +55,8 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
     ...narrowContentWidth,
   },
-  brand: { gap: spacing.md, alignItems: "flex-start" },
-  logo: { width: 56, height: 56, borderRadius: radius.lg, alignItems: "center", justifyContent: "center" },
+  brand: { flexDirection: "row", gap: spacing.md, alignItems: "center" },
+  logo: { width: 56, height: 56, borderRadius: radius.plate, alignItems: "center", justifyContent: "center" },
   heading: { gap: spacing.xs },
   form: { gap: spacing.lg },
   footer: { marginTop: "auto", alignItems: "center", gap: spacing.sm },

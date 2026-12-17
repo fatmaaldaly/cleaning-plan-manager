@@ -21,10 +21,11 @@ import { buttonClasses } from "@/components/ui/styles";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/ui/page-header";
+import { FloorPlate } from "@/components/ui/room-plate";
 import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-views";
 import { RoomDialog } from "@/features/rooms/room-dialog";
-import { RoomQr } from "@/features/rooms/room-qr";
+import { QrSign } from "@/features/rooms/qr-sign";
 import { ScheduleDialog } from "@/features/rooms/schedule-dialog";
 import { useRoom, useToggleSchedule, useUpdateRoom } from "@/features/rooms/use-rooms";
 import { frequencyLabel } from "@/lib/format";
@@ -35,7 +36,7 @@ export function RoomDetailPage() {
   const room = useRoom(id);
 
   const back = (
-    <Link to="/rooms" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg">
+    <Link to="/rooms" className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-fg-muted hover:text-fg">
       <ArrowLeft className="size-4" aria-hidden /> All rooms
     </Link>
   );
@@ -44,7 +45,10 @@ export function RoomDetailPage() {
     return (
       <>
         {back}
-        <Skeleton className="mb-2 h-8 w-64" />
+        <div className="mb-2 flex items-center gap-3">
+          <Skeleton className="size-10 rounded-plate" />
+          <Skeleton className="h-8 w-64" />
+        </div>
         <Skeleton className="mb-6 h-4 w-40" />
         <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
           <Card>
@@ -92,9 +96,9 @@ function RoomDetail({ room }: { room: Room }) {
   return (
     <>
       <PageHeader
-        eyebrow={`Floor ${room.floor}`}
         title={
           <span className="flex flex-wrap items-center gap-3">
+            <FloorPlate floor={room.floor} />
             {room.name}
             {room.isActive ? <Badge tone="done">Active</Badge> : <Badge tone="neutral">Inactive</Badge>}
           </span>
@@ -180,16 +184,16 @@ function SchedulesCard({ room }: { room: Room }) {
           }
         />
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="list-enter divide-y divide-line">
           {schedules.map((schedule) => (
             <li key={schedule.id} className={schedule.isActive ? "px-5 py-4" : "px-5 py-4 opacity-60"}>
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar name={schedule.assignee.name} className="size-9" />
                   <div className="min-w-0">
-                    <div className="truncate font-medium text-fg">{schedule.assignee.name}</div>
+                    <div className="truncate font-bold text-fg">{schedule.assignee.name}</div>
                     <div className="text-sm text-fg-muted">
-                      {frequencyLabel(schedule.frequency, schedule.weekday)} ·{" "}
+                      {frequencyLabel(schedule.frequency, schedule.weekday)},{" "}
                       <span className="tabular-nums">
                         {schedule.windowStart}–{schedule.windowEnd}
                       </span>
@@ -247,6 +251,7 @@ function QrCard({ room }: { room: Room }) {
       link.href = url;
       link.download = `qr-${room.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
       link.click();
+      toast.success(`QR code for ${room.name} downloaded`);
     } catch {
       toast.error("Couldn't create the image");
     }
@@ -256,9 +261,7 @@ function QrCard({ room }: { room: Room }) {
     <Card>
       <CardHeader title="Room QR code" description="Staff scan it on entry to record a cleaning." />
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start xl:flex-col xl:items-stretch">
-        <div className="mx-auto w-full max-w-64 shrink-0 rounded-xl border border-line bg-white p-4 sm:mx-0 sm:w-56 xl:w-full xl:max-w-none">
-          <RoomQr roomId={room.id} qrToken={room.qrToken} roomName={room.name} />
-        </div>
+        <QrSign room={room} className="mx-auto w-full max-w-64 shrink-0 sm:mx-0 sm:w-56 xl:w-full xl:max-w-none" />
         <div className="min-w-0 flex-1">
           <p className="hidden text-sm text-fg-muted sm:block xl:hidden">
             Print the code and fix it at the room&apos;s entrance. Issuing a new code makes the printed one stop working.

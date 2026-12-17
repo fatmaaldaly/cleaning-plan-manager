@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-views";
-import { RoomQr } from "@/features/rooms/room-qr";
+import { QrSign } from "@/features/rooms/qr-sign";
 import { useRooms } from "@/features/rooms/use-rooms";
 
 /**
@@ -25,7 +25,7 @@ export function PrintQrPage() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3">
           <Link
             to={ids?.length === 1 ? `/rooms/${ids[0]}` : "/rooms"}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-fg-muted hover:text-fg"
           >
             <ArrowLeft className="size-4" aria-hidden /> Back
           </Link>
@@ -42,7 +42,16 @@ export function PrintQrPage() {
         {rooms.isPending ? (
           <div className="grid gap-6 sm:grid-cols-2">
             {Array.from({ length: 4 }, (_, index) => (
-              <Skeleton key={index} className="h-96 rounded-2xl" />
+              <div key={index} className="space-y-4 rounded-xl border border-line bg-surface p-8">
+                <Skeleton className="mx-auto aspect-square w-full max-w-72" />
+                <div className="flex items-center gap-4 border-t border-line pt-4">
+                  <Skeleton className="size-16 rounded-plate" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-6 w-2/3" />
+                    <Skeleton className="h-4 w-1/4" />
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         ) : rooms.isError ? (
@@ -52,16 +61,7 @@ export function PrintQrPage() {
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
             {selected.map((room) => (
-              <article
-                key={room.id}
-                className="flex break-inside-avoid flex-col items-center rounded-2xl border-2 border-dashed border-line bg-white p-8 text-center text-slate-900 print:border-slate-300"
-              >
-                <div className="text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase">Floor {room.floor}</div>
-                <h2 className="mt-1 text-2xl font-bold">{room.name}</h2>
-                <RoomQr roomId={room.id} qrToken={room.qrToken} roomName={room.name} className="mt-5 max-w-64" />
-                <p className="mt-5 text-sm font-medium text-slate-700">Scan with the Cleaning Plan app when you arrive</p>
-                <p className="mt-1 text-xs text-slate-500">Cleanings only count after this code is scanned.</p>
-              </article>
+              <QrSign key={room.id} room={room} size="lg" />
             ))}
           </div>
         )}

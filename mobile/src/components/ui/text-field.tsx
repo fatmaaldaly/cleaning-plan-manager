@@ -23,7 +23,7 @@ export function TextField({ label, error, secret = false, ref, onFocus, onBlur, 
   return (
     <View style={styles.wrapper}>
       <Text variant="label" tone="muted">
-        {label.toUpperCase()}
+        {label}
       </Text>
       <View style={[styles.inputRow, { borderColor, backgroundColor: colors.surface }]}>
         <TextInput

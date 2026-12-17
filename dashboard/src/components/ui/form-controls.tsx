@@ -20,12 +20,12 @@ function FieldShell({
 }: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={cn("text-sm font-medium text-fg", hideLabel === true && "sr-only")}>
+      <label htmlFor={id} className={cn("text-sm font-bold text-fg", hideLabel === true && "sr-only")}>
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-xs font-medium text-danger" role="alert">
+        <p id={`${id}-error`} className="text-xs font-bold text-danger" role="alert">
           {error}
         </p>
       ) : hint ? (
