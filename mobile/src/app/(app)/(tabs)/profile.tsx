@@ -12,7 +12,7 @@ import { Text } from "@/components/ui/text";
 import { formatRelative, initials } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import { useTheme, type ThemePreference } from "@/theme/theme-provider";
-import { radius, spacing } from "@/theme/tokens";
+import { contentWidth, radius, spacing } from "@/theme/tokens";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -144,7 +144,7 @@ function Row({ icon, label, value }: { icon: IconName; label: string; value: str
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
+  content: { ...contentWidth, padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
   userCard: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
   avatar: { width: 64, height: 64, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   role: {

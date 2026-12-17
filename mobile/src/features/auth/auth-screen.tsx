@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/theme/theme-provider";
-import { radius, spacing } from "@/theme/tokens";
+import { narrowContentWidth, radius, spacing } from "@/theme/tokens";
 
 export interface AuthScreenProps {
   title: string;
@@ -53,9 +53,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
     paddingBottom: spacing.xl,
     gap: spacing.xl,
-    maxWidth: 480,
-    width: "100%",
-    alignSelf: "center",
+    ...narrowContentWidth,
   },
   brand: { gap: spacing.md, alignItems: "flex-start" },
   logo: { width: 56, height: 56, borderRadius: radius.lg, alignItems: "center", justifyContent: "center" },

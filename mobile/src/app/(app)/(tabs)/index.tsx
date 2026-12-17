@@ -20,7 +20,7 @@ import { SyncBanner } from "@/features/sync/sync-banner";
 import { formatLongDate, formatRelative, greeting } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import { useTheme } from "@/theme/theme-provider";
-import { radius, spacing } from "@/theme/tokens";
+import { contentWidth, radius, spacing } from "@/theme/tokens";
 
 type FloorFilter = "all" | `${number}`;
 
@@ -197,7 +197,7 @@ function Separator() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  list: { padding: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
+  list: { ...contentWidth, padding: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
   header: { gap: spacing.lg, marginBottom: spacing.lg },
   filters: { gap: spacing.md },
   scanButton: { width: 48, height: 48, borderRadius: radius.lg, alignItems: "center", justifyContent: "center" },
