@@ -47,7 +47,7 @@ export const scanRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       // Throws 413 when the file is larger than MAX_PHOTO_BYTES.
       const buffer = await file.toBuffer();
-      return scansService.attachPhoto(db, app.supabase, user.id, request.params.id, buffer);
+      return scansService.attachPhoto(db, app.supabase, app.publicUrl, user.id, request.params.id, buffer);
     },
   );
 
@@ -56,7 +56,7 @@ export const scanRoutes: FastifyPluginAsyncZod = async (app) => {
     { schema: { querystring: myScansQuerySchema, response: { 200: myScansResponseSchema } } },
     async (request) => {
       const { user, db } = getAuth(request);
-      return scansService.listMyScans(db, app.supabase, user.id, request.query.page, request.query.pageSize);
+      return scansService.listMyScans(db, app.supabase, app.publicUrl, user.id, request.query.page, request.query.pageSize);
     },
   );
 
@@ -67,6 +67,6 @@ export const scanRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: { querystring: listScansQuerySchema, response: { 200: listScansResponseSchema } },
     },
     async (request) =>
-      scansService.listScans(getAuth(request).db, app.supabase, request.query, app.env.APP_TIMEZONE),
+      scansService.listScans(getAuth(request).db, app.supabase, app.publicUrl, request.query, app.env.APP_TIMEZONE),
   );
 };

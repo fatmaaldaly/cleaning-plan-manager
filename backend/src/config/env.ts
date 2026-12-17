@@ -8,6 +8,10 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 
   SUPABASE_URL: z.url(),
+  // Optional base URL that clients (phones, browsers) use to reach Supabase, when it differs from
+  // SUPABASE_URL, e.g. the PC's LAN IP during local development. Only signed photo links use it;
+  // the API itself, and the JWT issuer check, keep using SUPABASE_URL.
+  SUPABASE_PUBLIC_URL: z.url().optional(),
   SUPABASE_ANON_KEY: z.string().min(20),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
   // Only for projects still on the legacy shared JWT secret (HS256).
