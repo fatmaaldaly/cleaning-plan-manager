@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment files (secrets)
+.env
+.env.*
+!.env.example
+
+# Builds
+dist/
+build/
+.expo/
+web-build/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+# Confidential task spec
+docs/*.pdf
