@@ -12,8 +12,8 @@ Admins see what was cleaned, what is overdue, and an audit trail that shows if a
 
 ## Videos
 
-- **Walkthrough** (4–5 min): _link coming_
-- **Strength showcase** (2–3 min): _link coming_
+- **Walkthrough** (4–5 min): [Watch on Google Drive](https://drive.google.com/file/d/1rNo6k9y_rNqKlSO957nPFvP_4Io73DIb/view?usp=sharing)
+- **Strength showcase** (2–3 min, mobile app): [Watch on Google Drive](https://drive.google.com/file/d/1vX6VxJ10UsYq5bafHnUA9kopD249dHT9/view?usp=sharing)
 
 ## Test accounts
 
