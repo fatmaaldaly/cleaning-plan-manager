@@ -31,6 +31,11 @@ const envSchema = z.object({
     ),
   // Where the password reset email links to. Optional: Supabase falls back to its Site URL.
   PASSWORD_RESET_REDIRECT_URL: z.url().optional(),
+
+  // Overdue push notifications: how often to look for rooms that just became overdue. 0 turns it off.
+  OVERDUE_CHECK_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
+  // Only needed if "enhanced push security" is turned on for the Expo project.
+  EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

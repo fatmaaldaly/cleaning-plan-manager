@@ -12,6 +12,7 @@ SQL migrations, access rules and demo data for the Cleaning Plan Manager.
 | `migrations/…04_rls.sql` | Row Level Security and column privileges; Realtime on `scans` |
 | `migrations/…05_scans_and_reports.sql` | `record_scan()`, `attach_scan_photo()`, `expected_cleanings()` |
 | `migrations/…06_storage.sql` | Private `scan-photos` bucket and its policies |
+| `migrations/…18120001_push_notifications.sql` | `push_tokens`, `register_push_token()`, and `overdue_notifications` (each overdue window is notified once) |
 | `seed.sql` | 13 rooms on 2 floors, 18 schedules, one week of scans with one missed cleaning |
 | `config.jsonc` | Local CLI stack settings (token hook enabled, automatic seeding off) |
 
