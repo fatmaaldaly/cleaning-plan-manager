@@ -18,7 +18,7 @@ npm run dev             # http://localhost:5173
 | --- | --- |
 | `VITE_API_URL` | Backend URL. The backend's `CORS_ORIGINS` must include `http://localhost:5173`. |
 | `VITE_APP_TIMEZONE` | Time zone for showing times and deciding "today". Keep it equal to the backend's `APP_TIMEZONE`. Defaults to `Africa/Cairo`. |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Public Supabase values, for the Realtime live feed. |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Public Supabase values for the live scan feed: `API_URL` and `ANON_KEY` from `npx supabase status -o env`. Optional: leave them empty and the dashboard works without live updates. |
 
 Only admin accounts can sign in. Staff accounts get a message pointing them to the mobile app, and the API
 enforces the role on every admin endpoint as well.
@@ -76,6 +76,22 @@ dashboard asks for confirmation first.
 - **Photos and hashes.** Photos open from short-lived signed URLs. The audit hash can be copied.
 - **Audit check.** **Verify audit chain** asks the API to recompute the append-only, hash-chained audit
   log and reports the first broken entry, if any.
+
+### Live scan feed
+
+The overview and the proof trail update as soon as a staff member scans a room. They don't wait
+for the next refresh.
+
+- **How it connects.** `features/live/` opens a Supabase Realtime channel for inserts on `scans`. It
+  uses the admin's own access token, so Realtime applies the same RLS as the API and a staff token
+  would only see that person's scans. The token is set before the channel joins. Without it,
+  Realtime checks rows as an anonymous user and sends `401 Unauthorized` instead of the row.
+- **What a new scan does.** It shows a toast with the room and the cleaner, refreshes the overview
+  and proof trail queries, and highlights the new row for a few seconds.
+- **Connection status.** A **Live** pill shows whether the feed is connected. It reads
+  **Live updates paused** when the feed can't be reached, and is hidden when the Supabase values
+  aren't set.
+- **Read-only.** The feed only reads. Scans are still recorded only through the API.
 
 ### Times
 

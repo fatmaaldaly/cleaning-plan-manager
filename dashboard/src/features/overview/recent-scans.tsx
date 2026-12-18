@@ -9,6 +9,9 @@ import { RoomPlate } from "@/components/ui/room-plate";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-views";
 import { env } from "@/config/env";
+import { useLive } from "@/features/live/live-context";
+import { LiveIndicator } from "@/features/live/live-indicator";
+import { cn } from "@/lib/cn";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { queryKeys } from "@/lib/query-client";
 
@@ -28,9 +31,12 @@ export function RecentScans() {
         title="Recent scans"
         description="The latest QR scans from the mobile app"
         actions={
-          <Link to="/proof" className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline">
-            Proof trail <ArrowRight className="size-4" aria-hidden />
-          </Link>
+          <>
+            <LiveIndicator />
+            <Link to="/proof" className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline">
+              Proof trail <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </>
         }
       />
       {scans.isPending ? (
@@ -61,8 +67,9 @@ export function RecentScans() {
 }
 
 export function RecentScanRow({ scan }: { scan: AdminScan }) {
+  const fresh = useLive().freshScanIds.has(scan.id);
   return (
-    <li className="flex items-center gap-3 px-5 py-3">
+    <li className={cn("flex items-center gap-3 px-5 py-3 transition-colors duration-700", fresh && "bg-brand-soft")}>
       <RoomPlate
         name={scan.room?.name ?? "Deleted room"}
         floor={scan.room?.floor ?? 0}

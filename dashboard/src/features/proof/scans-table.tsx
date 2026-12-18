@@ -9,6 +9,8 @@ import { RoomPlate } from "@/components/ui/room-plate";
 import { EmptyState } from "@/components/ui/state-views";
 import { tableHeadClasses } from "@/components/ui/styles";
 import { env } from "@/config/env";
+import { useLive } from "@/features/live/live-context";
+import { cn } from "@/lib/cn";
 import { OFFLINE_SYNC_SECONDS } from "@/features/overview/recent-scans";
 import { checklistLabel, formatDateTime, formatDuration, shortHash } from "@/lib/format";
 
@@ -24,6 +26,7 @@ export function ScansTable({
   onClearFilters: () => void;
 }) {
   const [photo, setPhoto] = useState<AdminScan | null>(null);
+  const { freshScanIds } = useLive();
 
   if (data.items.length === 0) {
     return (
@@ -62,7 +65,7 @@ export function ScansTable({
           </thead>
           <tbody className="list-enter divide-y divide-line">
             {data.items.map((scan) => (
-              <tr key={scan.id} className="align-top">
+              <tr key={scan.id} className={cn("align-top transition-colors duration-700", freshScanIds.has(scan.id) && "bg-brand-soft")}>
                 <td className="px-5 py-3 whitespace-nowrap text-fg tabular-nums">{formatDateTime(scan.scannedAt, env.timeZone)}</td>
                 <td className="px-3 py-3 whitespace-nowrap">
                   <RoomPlate
