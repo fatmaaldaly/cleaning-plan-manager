@@ -18,3 +18,6 @@ web-build/
 Thumbs.db
 # Confidential task spec
 docs/*.pdf
+CLAUDE.md
+AGENTS.md
+.claude/
