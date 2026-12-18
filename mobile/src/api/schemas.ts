@@ -29,6 +29,8 @@ export const registerResponseSchema = z.object({
 
 export const messageResponseSchema = z.object({ message: z.string() });
 
+export const pushTokenResponseSchema = z.object({ registered: z.boolean() });
+
 export const cleaningStatusSchema = z.enum(["done", "upcoming", "due", "overdue", "missed"]);
 export type CleaningStatus = z.infer<typeof cleaningStatusSchema>;
 

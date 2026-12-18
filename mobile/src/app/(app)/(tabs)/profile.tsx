@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Text } from "@/components/ui/text";
+import { useNotifications, type AlertMode } from "@/features/notifications/notifications-provider";
 import { formatRelative, initials } from "@/lib/format";
 import { useSync } from "@/offline/sync-provider";
 import { useTheme, type ThemePreference } from "@/theme/theme-provider";
@@ -27,6 +28,7 @@ export default function ProfileScreen() {
   const user = useCurrentUser();
   const { signOut } = useAuth();
   const { pendingCount, photoPendingCount, isOnline, isSyncing, lastSyncAt, syncNow } = useSync();
+  const notifications = useNotifications();
 
   const confirmSignOut = () => {
     const waiting = pendingCount + photoPendingCount;
@@ -72,7 +74,7 @@ export default function ProfileScreen() {
             )}
             <View style={[styles.role, { backgroundColor: colors.surfaceMuted }]}>
               <Text variant="label" tone="muted">
-                {user.role === "admin" ? "ADMIN" : "CLEANING STAFF"}
+                {user.role === "admin" ? "Admin" : "Cleaning staff"}
               </Text>
             </View>
           </View>
@@ -105,6 +107,28 @@ export default function ProfileScreen() {
           />
         </Section>
 
+        <Section title="Overdue alerts">
+          <Card style={styles.list}>
+            <Row
+              icon={notifications.mode === "off" ? "notifications-off-outline" : "notifications-outline"}
+              label="Alerts"
+              value={ALERT_LABELS[notifications.mode]}
+            />
+          </Card>
+          <Text variant="caption" tone="muted">
+            {ALERT_HINTS[notifications.mode]}
+          </Text>
+          {notifications.mode === "off" ? (
+            <Button
+              label="Turn on alerts"
+              icon="notifications-outline"
+              variant="secondary"
+              size="md"
+              onPress={() => void notifications.enable()}
+            />
+          ) : null}
+        </Section>
+
         <Section title="Appearance">
           <ChipGroup options={THEME_OPTIONS} value={preference} onChange={setPreference} accessibilityLabel="Theme" />
         </Section>
@@ -118,6 +142,21 @@ export default function ProfileScreen() {
     </SafeAreaView>
   );
 }
+
+const ALERT_LABELS: Record<AlertMode, string> = {
+  checking: "Checking…",
+  push: "On",
+  local: "On, from this phone",
+  off: "Off",
+};
+
+const ALERT_HINTS: Record<AlertMode, string> = {
+  checking: "Setting up notifications for rooms that become overdue.",
+  push: "You get a notification when one of your rooms becomes overdue, even with the app closed.",
+  local:
+    "This phone reminds you when one of your rooms becomes overdue. Open the app once a day so it knows your latest schedule.",
+  off: "Turn on notifications to hear when one of your rooms becomes overdue.",
+};
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -152,7 +191,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
   },
   section: { gap: spacing.md },
   list: { paddingVertical: 0 },
