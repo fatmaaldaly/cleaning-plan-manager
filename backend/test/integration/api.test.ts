@@ -10,6 +10,8 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.js";
 import { loadEnv } from "../../src/config/env.js";
+import { createServiceClient } from "../../src/lib/supabase.js";
+import { runOverdueCheck } from "../../src/modules/notifications/overdue-notifier.js";
 
 const STAFF_EMAIL = "staff@example.com";
 const ADMIN_EMAIL = "admin@example.com";
@@ -354,5 +356,59 @@ describe("reports and audit", () => {
     const response = await app.inject({ method: "GET", url: "/audit/verify", headers: auth(adminToken) });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({ valid: true, firstInvalid: null });
+  });
+});
+
+describe("overdue push notifications", () => {
+  const token = `ExponentPushToken[test-${randomUUID()}]`;
+
+  it("registers and removes this phone's push token", async () => {
+    const register = await app.inject({
+      method: "POST",
+      url: "/me/push-token",
+      headers: auth(staffToken),
+      payload: { token, platform: "android" },
+    });
+    expect(register.statusCode).toBe(200);
+    expect(register.json()).toEqual({ registered: true });
+
+    // Registering again (app restart) is fine.
+    const again = await app.inject({
+      method: "POST",
+      url: "/me/push-token",
+      headers: auth(staffToken),
+      payload: { token, platform: "android" },
+    });
+    expect(again.statusCode).toBe(200);
+
+    const remove = await app.inject({ method: "DELETE", url: "/me/push-token", headers: auth(staffToken), payload: { token } });
+    expect(remove.statusCode).toBe(200);
+    expect(remove.json()).toEqual({ registered: false });
+  });
+
+  it("rejects something that isn't an Expo push token", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/me/push-token",
+      headers: auth(staffToken),
+      payload: { token: "not-a-token", platform: "android" },
+    });
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("notifies each overdue window once, however often the check runs", async () => {
+    const env = loadEnv();
+    const db = createServiceClient(env);
+    const sent: string[] = [];
+    const send = (messages: readonly { to: string }[]) => {
+      sent.push(...messages.map((message) => message.to));
+      return Promise.resolve(messages.map(() => ({ status: "ok" as const, id: randomUUID() })));
+    };
+    const deps = { db, timeZone: env.APP_TIMEZONE, now: new Date(), send };
+
+    await runOverdueCheck(deps);
+    const second = await runOverdueCheck(deps);
+    expect(second.messages).toBe(0);
+    expect(new Set(sent).size).toBe(sent.length);
   });
 });

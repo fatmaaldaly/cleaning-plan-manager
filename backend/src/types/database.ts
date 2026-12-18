@@ -57,6 +57,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"overdue_notifications": {
+                  Row: {
+                    "notified_at": string,"schedule_id": string,"slot_date": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "notified_at"?: string,"schedule_id": string,"slot_date": string,"user_id": string
+                  }
+                  Update: {
+                    "notified_at"?: string,"schedule_id"?: string,"slot_date"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "overdue_notifications_schedule_id_fkey"
+      columns: ["schedule_id"]
+isOneToOne: false
+      referencedRelation: "cleaning_schedules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "overdue_notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"role": Database["public"]['Enums']["app_role"],"updated_at": string
@@ -70,6 +96,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"push_tokens": {
+                  Row: {
+                    "platform": string,"token": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "platform": string,"token": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "platform"?: string,"token"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_tokens_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"rooms": {
                   Row: {
@@ -139,6 +185,9 @@ isOneToOne: false
                            },
 "record_scan":
 { Args: { "p_checklist"?: Json,"p_id": string,"p_qr_token": string,"p_scanned_at": string }; Returns: Json
+                           },
+"register_push_token":
+{ Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            }
           }
           Enums: {

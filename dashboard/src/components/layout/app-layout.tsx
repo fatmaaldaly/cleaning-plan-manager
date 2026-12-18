@@ -5,6 +5,7 @@ import { NavLink, Outlet } from "react-router";
 import { useAuth, useCurrentUser } from "@/auth/auth-context";
 import { Avatar } from "@/components/ui/avatar";
 import { IconButton } from "@/components/ui/button";
+import { LiveScansProvider } from "@/features/live/live-provider";
 import { cn } from "@/lib/cn";
 import { useTheme, type ThemePreference } from "@/theme/theme-context";
 
@@ -104,6 +105,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 /** Sidebar on desktop; a top bar with a slide-in drawer on tablets and smaller screens. */
 export function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { state } = useAuth();
+  // The layout only renders behind the sign-in guard, so the session is always there.
+  const accessToken = state.status === "signedIn" ? state.session.accessToken : "";
 
   // Escape closes the drawer.
   useEffect(() => {
@@ -143,7 +147,9 @@ export function AppLayout() {
 
       <main className="lg:pl-64">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <Outlet />
+          <LiveScansProvider accessToken={accessToken}>
+            <Outlet />
+          </LiveScansProvider>
         </div>
       </main>
     </div>

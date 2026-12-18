@@ -7,6 +7,7 @@ import {
   myRoomsResponseSchema,
   photoResponseSchema,
   profileSchema,
+  pushTokenResponseSchema,
   recordScanResponseSchema,
   registerResponseSchema,
   syncResponseSchema,
@@ -55,6 +56,12 @@ export const api = {
       timeoutMs: 60_000,
     });
   },
+
+  registerPushToken: (token: string, platform: "ios" | "android") =>
+    apiRequest("/me/push-token", { method: "POST", body: { token, platform }, schema: pushTokenResponseSchema }),
+
+  removePushToken: (token: string) =>
+    apiRequest("/me/push-token", { method: "DELETE", body: { token }, schema: pushTokenResponseSchema, timeoutMs: 5_000 }),
 
   scanHistory: (page: number, pageSize = 20) =>
     apiRequest(`/scans/my?page=${page}&pageSize=${pageSize}`, { schema: historyPageSchema }),

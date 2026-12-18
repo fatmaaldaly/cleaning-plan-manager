@@ -34,6 +34,16 @@ describe("API surface (no database)", () => {
     expect(response.json()).toEqual({ statusCode: 404, error: "Not Found", message: "Route GET /nope not found" });
   });
 
+  it("requires sign-in to register a phone for notifications", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/me/push-token",
+      payload: { token: "ExponentPushToken[abc]", platform: "android" },
+    });
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(errorShape);
+  });
+
   it("returns 400 with field details when the body fails Zod validation", async () => {
     const response = await app.inject({ method: "POST", url: "/auth/login", payload: { email: "not-an-email" } });
     expect(response.statusCode).toBe(400);

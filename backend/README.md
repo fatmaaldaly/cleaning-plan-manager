@@ -70,8 +70,11 @@ route's schema are never sent.
 | GET | `/reports/overdue` | admin | Overdue and missed cleanings per schedule (`from`, `to`) |
 | GET | `/reports/proof` | admin | Proof export for `roomId` and period, `format=pdf\|csv` |
 | GET | `/audit/verify` | admin | Recompute and verify the audit-log hash chain |
+| POST | `/me/push-token` | signed in | Register this phone's Expo push token for overdue alerts |
+| DELETE | `/me/push-token` | signed in | Remove it (on sign-out) |
 
 `GET /rooms/:id`, `GET /staff` and `GET /reports/today` aren't in the spec. The dashboard needs them.
+The push-token routes are for the overdue notifications bonus.
 
 ## Structure
 
@@ -122,6 +125,23 @@ and are only ever served through one-hour signed URLs.
 
 **Time zones.** Schedule windows are local Cairo times, including daylight saving. Dates in
 queries (`from`, `to`, `date`) are local dates, converted with `Intl`.
+
+## Overdue push notifications
+
+`src/modules/notifications/` runs next to the API (started in `server.ts`, so tests have no timers).
+Every `OVERDUE_CHECK_SECONDS` (default 60, `0` turns it off) it:
+
+1. reads today's cleanings that are `overdue`, keeping only windows that closed in the last 30 minutes,
+   so a restart doesn't send alerts for windows that closed hours ago;
+2. claims each one in `overdue_notifications` (primary key schedule + day, `ON CONFLICT DO NOTHING`),
+   so each window is notified once, even with several API instances running;
+3. sends one message per registered phone of the assigned staff member through the
+   [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/), in batches of 100;
+4. deletes tokens Expo reports as `DeviceNotRegistered`.
+
+Phones register with `POST /me/push-token`. The token is stored by `register_push_token()`, which
+moves it to the signed-in user when a phone changes hands. Set `EXPO_ACCESS_TOKEN` only if the Expo
+project has enhanced push security turned on.
 
 ## Notes
 

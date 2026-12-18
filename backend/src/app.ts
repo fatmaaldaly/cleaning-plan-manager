@@ -11,6 +11,7 @@ import { auditRoutes } from "./modules/audit/routes.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { reportRoutes } from "./modules/reports/routes.js";
 import { roomRoutes } from "./modules/rooms/routes.js";
+import { notificationRoutes } from "./modules/notifications/routes.js";
 import { MAX_PHOTO_BYTES, scanRoutes } from "./modules/scans/routes.js";
 import { scheduleRoutes } from "./modules/schedules/routes.js";
 import { staffRoutes } from "./modules/staff/routes.js";
@@ -66,6 +67,7 @@ export async function buildApp(env: Env, options: BuildAppOptions = {}): Promise
   await app.register(scanRoutes);
   await app.register(reportRoutes);
   await app.register(auditRoutes);
+  await app.register(notificationRoutes);
 
   return app;
 }

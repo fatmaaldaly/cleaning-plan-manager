@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/form-controls";
 import { PageHeader } from "@/components/ui/page-header";
+import { LiveIndicator } from "@/features/live/live-indicator";
 import { Segmented } from "@/components/ui/segmented";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/state-views";
@@ -64,7 +65,12 @@ export function ProofTrailPage() {
       <PageHeader
         title="Proof trail"
         description="Every cleaning recorded by a QR scan, sealed in a tamper-evident audit log."
-        actions={<VerifyAuditButton onVerify={() => verify.mutate()} loading={verify.isPending} />}
+        actions={
+          <>
+            <LiveIndicator />
+            <VerifyAuditButton onVerify={() => verify.mutate()} loading={verify.isPending} />
+          </>
+        }
       />
 
       {verify.data === undefined ? null : (

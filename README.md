@@ -86,3 +86,14 @@ with the app while signed in as the staff member assigned to that room.
   error is `{ statusCode, error, message }`.
 - **Dark and light themes** in both the mobile app and the dashboard, following the system setting
   by default.
+
+## Bonus features
+
+- **Live scan feed.** The dashboard subscribes to new scans with Supabase Realtime, using the admin's own
+  token, so the same RLS rules apply. A new scan shows a toast, refreshes the KPIs and is highlighted
+  in Recent scans and the proof trail. See [dashboard](dashboard/README.md#live-scan-feed).
+- **Overdue push notifications.** Every minute the API looks for windows that just closed without a scan
+  and sends one Expo push notification to the assigned staff member's phones. Expo Go on Android
+  can't receive remote push (since SDK 53), so there the app schedules the same alert on the phone.
+  See [backend](backend/README.md#overdue-push-notifications) and [mobile](mobile/README.md#overdue-alerts).
+- **Dark and light themes** on both apps.

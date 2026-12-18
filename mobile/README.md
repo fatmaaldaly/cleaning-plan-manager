@@ -99,6 +99,24 @@ and it rejects anything else. The app never sees the token except by scanning it
   the server's reason.
 - **Offline room list.** The last known room list is cached, so the Rooms tab still works offline.
 
+### Overdue alerts
+
+When one of your rooms' windows closes without a scan, you get a notification. Tapping it opens
+today's rooms, with the overdue room at the top. The Profile tab shows whether alerts are on, and
+offers to turn them on if they're off.
+
+- **Remote push** (development or store builds with an EAS project): the app registers its Expo push
+  token with `POST /me/push-token`, and the API sends the alert. This works with the app closed, and
+  it follows schedule changes made after the phone last synced.
+- **On-device fallback** (Expo Go on Android, which has no remote push since SDK 53, or no EAS
+  project yet): the app schedules one local notification per open window, a minute after the window
+  closes. It updates or cancels them whenever the room list or the local scans change.
+- **Sign-out.** Signing out removes the token and cancels any scheduled alerts, so a shared phone
+  doesn't alert the previous user.
+
+To turn on remote push, link the app to an EAS project with `npx eas-cli init`. That adds
+`extra.eas.projectId` to `app.json`. Then make a development build; Expo Go on Android can't do this.
+
 ### Session
 
 - **Where the JWT lives.** The JWT is stored in Expo SecureStore (Keychain or Keystore), in the
@@ -117,7 +135,7 @@ src/
   api/            fetch client, endpoint functions, Zod response schemas, error types
   auth/           session storage and the auth provider
   offline/        SQLite queue, sync engine and provider, photo files, network state
-  features/       screen-specific components and hooks (rooms, scan, history, auth, sync)
+  features/       screen-specific components and hooks (rooms, scan, history, auth, sync, notifications)
   components/ui/  design system: Text, Button, Card, TextField, Banner, StatusBadge, skeletons, states
   theme/          design tokens (light and dark) and the theme provider
   lib/            query client, query keys, formatting
@@ -139,5 +157,6 @@ Everything used is included in Expo Go:
 - `expo-haptics`
 - `expo-crypto`
 - `@react-native-community/netinfo`
+- `expo-notifications` (local notifications only in Expo Go on Android; remote push needs a development build)
 
 To build a standalone app, use EAS (`npx eas-cli@latest build`).

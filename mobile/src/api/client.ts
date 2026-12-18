@@ -21,7 +21,7 @@ export function setApiAuth(token: string | null, unauthorizedHandler: (() => voi
 }
 
 export interface RequestOptions<T> {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   /** JSON body, or FormData for uploads. */
   body?: unknown;
   schema: z.ZodType<T>;

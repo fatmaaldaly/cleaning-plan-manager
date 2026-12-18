@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import { setApiAuth } from "@/api/client";
 import { api } from "@/api/endpoints";
 import type { ApiSession, Profile } from "@/api/schemas";
+import { cancelLocalAlerts, clearNotificationsForSignOut } from "@/features/notifications/push";
 import { clearSession, isExpired, loadSession, saveSession, type StoredSession } from "./session-storage";
 
 export type SignOutReason = "user" | "expired";
@@ -37,6 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(
     async (reason: SignOutReason = "user") => {
+      // While the token still works: stop this phone getting the signed-out user's alerts.
+      if (reason === "user") await clearNotificationsForSignOut();
+      else await cancelLocalAlerts().catch(() => undefined);
       setApiAuth(null, null);
       await clearSession();
       queryClient.clear(); // never show one user's data to the next
